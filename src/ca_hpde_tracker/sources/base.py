@@ -228,7 +228,7 @@ class Source:
         visited = {d.url for d in documents}
         count = 0
         for index, candidate in enumerate(list(result.candidates)):
-            url = candidate.registration_url
+            url = candidate.registration_url or ""
             if not url or url in visited:
                 continue
             if count >= context.settings.max_details:

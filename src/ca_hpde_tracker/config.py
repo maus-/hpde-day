@@ -18,6 +18,7 @@ class Settings(Model):
     max_bytes: int = Field(default=10 * 1024 * 1024, ge=1)
     source_bytes: int = Field(default=50 * 1024 * 1024, ge=1)
     sources: list[str] = Field(default_factory=list)
+    club_urls: list[str] = Field(default_factory=list)
     browser: bool = False
     openai_key: SecretStr | None = None
     openai_model: str = "gpt-4.1-mini"
@@ -33,5 +34,5 @@ class Settings(Model):
             key = "OPENAI_API_KEY" if field == "openai_key" else f"CA_HPDE_{field.upper()}"
             if key in os.environ:
                 value = os.environ[key]
-                values[field] = value.split(",") if field == "sources" else value
+                values[field] = value.split(",") if field in {"sources", "club_urls"} else value
         return cls.model_validate(values)

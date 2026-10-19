@@ -77,3 +77,45 @@ def test_changed_markup_is_not_empty_success():
         FetchDocument(url="https://www.speedventures.com/", content=b"<h1>New site</h1>")
     )
     assert not result.complete
+
+
+def test_direct_sources_from_real_pages():
+    from ca_hpde_tracker.sources.speed_district import SpeedDistrict
+    from ca_hpde_tracker.sources.speedsf import SpeedSF
+    from ca_hpde_tracker.sources.hooked_on_driving import HookedOnDriving
+    from ca_hpde_tracker.sources.socal_drivers_club import SoCalDriversClub
+
+    sd = SpeedDistrict().parse_document(fixture("sd-events"))
+    assert len(sd.candidates) == 3
+    assert sd.candidates[1].end_date == "2026-11-01"
+    sf = SpeedSF().parse_document(fixture("sf"))
+    assert any(c.start_date == "2026-11-14" and c.sound_limit_db == 105 for c in sf.candidates)
+    hod = HookedOnDriving().parse_document(fixture("hod"))
+    assert any(c.start_date == "2026-11-21" and c.sound_limit_db == 90 for c in hod.candidates)
+    sdc = SoCalDriversClub().parse_document(fixture("sdc"))
+    assert any(c.start_date == "2026-11-29" for c in sdc.candidates)
+    detail = SoCalDriversClub().parse_document(fixture("sdc-detail"))
+    assert len(detail.candidates) == 1
+    assert detail.candidates[0].price_usd == 325
+    assert detail.candidates[0].registration_status == "Open"
+
+
+def test_club_login_is_not_an_event():
+    from ca_hpde_tracker.sources.clubregistration import ClubRegistration
+
+    result = ClubRegistration().parse_document(fixture("club"))
+    assert not result.candidates
+    assert not result.complete
+    assert result.warnings
+
+
+def test_club_public_event_scope():
+    from ca_hpde_tracker.sources.clubregistration import ClubRegistration
+
+    doc = FetchDocument(
+        url="https://clubregistration.net/events/signUp.cfm/event/999999",
+        content=b"""<h1>Drivers Clinic</h1><table><tr><td>Hosted by</td><td>Orange Coast Region PCA</td></tr><tr><td>Location</td><td>Streets of Willow</td></tr><tr><td>Event Dates</td><td>11/21/26 - 11/22/26</td></tr><tr><td>Description</td><td>HPDE with novice classroom instruction</td></tr></table>""",
+    )
+    result = ClubRegistration().parse_document(doc)
+    assert result.candidates[0].instruction_available is True
+    assert result.candidates[0].end_date == "2026-11-22"

@@ -45,7 +45,7 @@ async def resolve_public(host: str) -> str:
     addresses = [answer[4][0] for answer in answers]
     if not addresses or any(not ipaddress.ip_address(ip).is_global for ip in addresses):
         raise FetchFailure("Host resolved to a non-public address")
-    return addresses[0]
+    return str(addresses[0])
 
 
 class Fetcher:

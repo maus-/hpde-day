@@ -19,6 +19,9 @@ class SpeedVentures(Source):
         result = ExtractionResult(complete=bool(cards))
         for anchor in cards:
             card = anchor.parent
+            if card is None:
+                result.complete = False
+                continue
             title = card.select_one("h4")
             stamp = card.select_one('span[style*="nowrap"]')
             text = card.get_text(" ", strip=True)

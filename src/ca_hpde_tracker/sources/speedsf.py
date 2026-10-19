@@ -1,0 +1,66 @@
+import re
+from urllib.parse import urljoin
+
+from bs4 import BeautifulSoup
+
+from ..extraction.schemas import ExtractionResult
+from ..fetch import FetchDocument
+from .base import Source, make_candidate, rejected
+
+
+class SpeedSF(Source):
+    source_id = "speedsf"
+    organizer = "SpeedSF"
+    start_url = "https://www.speedsf.com/"
+    allowed_hosts = {
+        "www.speedsf.com",
+        "speedsf.com",
+        "www.motorsportreg.com",
+        "speedsf.motorsportreg.com",
+        "images.squarespace-cdn.com",
+    }
+
+    async def collect(self, context):
+        # Discover the currently advertised year; never hard-code 2026 forever.
+        doc = await context.fetcher.fetch(
+            self.start_url, refresh=context.refresh, offline=context.offline
+        )
+        soup = BeautifulSoup(doc.content, "html.parser")
+        link = soup.select_one('a[href^="/events20"]')
+        if link:
+            self.start_url = urljoin(doc.url, str(link["href"]))
+        return await super().collect(context)
+
+    def parse_document(self, doc: FetchDocument) -> ExtractionResult:
+        soup = BeautifulSoup(doc.content, "html.parser")
+        title = soup.title.get_text() if soup.title else ""
+        year = re.search(r"\b(20\d{2})\b", title)
+        cards = soup.select(".ssf-card")
+        result = ExtractionResult(complete=bool(cards) and bool(year))
+        for card in cards:
+            text = card.get_text(" ", strip=True)
+            if "HPDE" not in text or "Slip Happens" in text:
+                continue
+            name = card.select_one(".ssf-card-title")
+            stamp = card.select_one(".ssf-card-date")
+            link = card.select_one(".ssf-reg-btn[href]")
+            try:
+                if not name or not stamp or not year:
+                    raise ValueError("Missing date/title or authoritative schedule year")
+                result.candidates.append(
+                    make_candidate(
+                        doc,
+                        self.source_id,
+                        self.organizer,
+                        name.get_text(strip=True),
+                        name.get_text(strip=True),
+                        stamp.get_text(strip=True),
+                        text,
+                        url=urljoin(doc.url, str(link["href"])) if link else None,
+                        year=int(year[1]),
+                    )
+                )
+            except ValueError as exc:
+                result.complete = False
+                result.reviews.append(rejected(doc, text, exc))
+        return result

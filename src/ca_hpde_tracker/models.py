@@ -92,7 +92,7 @@ class Event(EventFacts):
             raise ValueError("Event range exceeds 31 days; review the source")
         return self
 
-    @computed_field
+    @computed_field  # type: ignore[prop-decorator]
     @property
     def day_label(self) -> str:
         start = self.start_date.strftime("%a")
