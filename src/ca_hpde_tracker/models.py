@@ -5,7 +5,7 @@ from decimal import Decimal
 from typing import Any, Literal
 from uuid import uuid4
 
-from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from .urls import validate_public_url
 
@@ -92,7 +92,6 @@ class Event(EventFacts):
             raise ValueError("Event range exceeds 31 days; review the source")
         return self
 
-    @computed_field  # type: ignore[prop-decorator]
     @property
     def day_label(self) -> str:
         start = self.start_date.strftime("%a")

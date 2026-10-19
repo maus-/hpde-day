@@ -1,0 +1,98 @@
+import hashlib
+import re
+from datetime import date
+
+from .models import CandidateEvent, Event, ReviewItem
+from .sources.base import parse_dates
+from .venues import match_venue
+
+
+def organizer_name(value: str) -> str:
+    value = " ".join(value.split())
+    for pattern, name in [
+        (r"hooked.?on.?driving|\bhod\b", "Hooked On Driving"),
+        (r"speed\s*sf", "SpeedSF"),
+        (r"speed ventures", "Speed Ventures"),
+        (r"speed district", "Speed District"),
+        (r"so\s*cal drivers", "SoCal Drivers Club"),
+        (r"porsche owners club|\bpoc\b", "Porsche Owners Club"),
+    ]:
+        if re.search(pattern, value, re.I):
+            return name
+    if re.search(r"\bpca\b|porsche club of america", value, re.I):
+        for chapter in (
+            "Orange Coast",
+            "Los Angeles",
+            "San Diego",
+            "Santa Barbara",
+            "Central Coast",
+            "Golden Gate",
+            "Diablo",
+        ):
+            if chapter.lower() in value.lower():
+                return f"PCA - {chapter}"
+    return value
+
+
+def normalize(candidate: CandidateEvent, *, today: date) -> Event | ReviewItem:
+    try:
+        kind = candidate.event_type.lower()
+        if "motorcycle" in kind or not re.search(
+            r"hpde|open track|track day|driver.?s? (?:school|ed|clinic)", kind
+        ):
+            raise ValueError("Unsupported or ambiguous event type")
+        venue = match_venue(candidate.venue, candidate.track_config)
+        if venue is None:
+            raise ValueError("Venue outside the canonical California scope")
+        start, end = parse_dates(candidate.start_date)
+        if candidate.end_date:
+            end = parse_dates(candidate.end_date)[1]
+        data = candidate.model_dump(
+            exclude={
+                "source_id",
+                "source_event_id",
+                "venue",
+                "event_type",
+                "start_date",
+                "end_date",
+            }
+        )
+        evidence_fields = {e.field for e in candidate.evidence}
+        for field in ("instruction_available", "novice_friendly"):
+            if field not in evidence_fields:
+                data[field] = None
+        layout = venue.layout_id
+        config = venue.track_config
+        if "thunderhill" in candidate.venue.lower() and re.search(
+            r"3\s*(?:mile)?\s*(?:&|and|/)\s*5", candidate.venue, re.I
+        ):
+            layout, config = None, None
+            data["notes"] += " Multiple Thunderhill layouts listed; per-day layout unconfirmed."
+        organizer = organizer_name(candidate.organizer)
+        data["organizer"] = organizer
+        data["track_config"] = config
+        identity = (
+            candidate.source_event_id
+            or candidate.registration_url
+            or f"{organizer}|{venue.track_canonical}|{layout}|{candidate.title}"
+        )
+        identity += f"|{start}|{end}"
+        key = candidate.source_id + ":" + hashlib.sha256(identity.encode()).hexdigest()[:24]
+        return Event(
+            **data,
+            start_date=date.fromisoformat(start),
+            end_date=date.fromisoformat(end),
+            track_canonical=venue.track_canonical,
+            layout_id=layout,
+            region=venue.region,
+            observation_keys=[key],
+            source_ids=[candidate.source_id],
+            porsche_specific=bool(re.search(r"\bpca\b|porsche owners club", organizer, re.I)),
+        )
+    except (ValueError, TypeError) as exc:
+        return ReviewItem(
+            source_url=candidate.details_url or candidate.registration_url or "",
+            reason="normalization",
+            explanation=str(exc),
+            candidate=candidate.model_dump(mode="json"),
+        )
