@@ -92,3 +92,25 @@ async def test_offline_miss_no_network(tmp_path):
     ) as fetcher:
         with pytest.raises(FetchFailure, match="offline"):
             await fetcher.fetch("https://example.com/", offline=True)
+
+
+async def test_compressed_pages_are_decoded_once(tmp_path):
+    import gzip
+    from ca_hpde_tracker.cache import Cache
+    from ca_hpde_tracker.config import Settings
+    from ca_hpde_tracker.fetch import Fetcher
+
+    def handler(request):
+        text = b"User-agent: *\nAllow: /" if request.url.path == "/robots.txt" else b"schedule"
+        return httpx.Response(
+            200, content=gzip.compress(text), headers={"content-encoding": "gzip"}
+        )
+
+    async with Fetcher(
+        Settings(host_interval=0),
+        Cache(tmp_path),
+        {"example.com"},
+        transport=httpx.MockTransport(handler),
+        resolver=public_resolver,
+    ) as fetcher:
+        assert (await fetcher.fetch("https://example.com/events")).content == b"schedule"

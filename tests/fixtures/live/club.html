@@ -1,0 +1,442 @@
+
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <title>ClubRegistration.net</title>
+        
+		<meta name="description" content="Event Registration, Car Numbers, Track Maps">
+
+		<meta name="robots" content="NOINDEX,NOFOLLOW">
+		<meta name="format-detection" content="telephone=yes">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        
+        <link href="//clubregistration.net/login.cfm" rel="canonical">
+        <link href="/assets/css/clubreg.css" rel="stylesheet" type="text/css">
+        <!--[if lt IE 9]>
+            <script src="/assets/js/html5shiv.js?v=3.6.2"></script>
+            <script src="/assets/js/respond.min.js?v=1.3.0"></script>
+        <![endif]-->
+		<script src="/assets/js/jquery.js?v=1.10.2"></script>
+		
+		<link href="/assets/font-awesome/css/font-awesome.min.css" rel="stylesheet" type="text/css">
+		<link href="/assets/css/atc-style-blue.css" rel="stylesheet" type="text/css">
+        
+        <!-- link to the local custom styles for SqPaymentForm -->
+        
+        
+        
+		
+		<script src="/assets/js/jquery.collapser.min.js"></script>
+		<script>
+		$(document).ready(function(){
+			$('.collapseChar').collapser({
+				mode: 'chars',
+				showText: '(EXPAND)',
+				hideText: '(COLLAPSE)',
+				truncate: 30
+			});
+			
+			$('.collapseBlock').collapser({
+				target: 'next',
+				mode: 'block',
+				showText: '(Expand)',
+				hideText: '(Collapse)',
+				changeText: 1
+			});
+
+			$('.collapseBlockShow').collapser({
+				target: 'next',
+				mode: 'block',
+				showText: '(Expand)',
+				hideText: '(Collapse)',
+				changeText: 1,
+				atStart: 'show'
+			});
+
+			$('.collapseBlockHide').collapser({
+				target: 'next',
+				mode: 'block',
+				showText: '(Expand)',
+				hideText: '(Collapse)',
+				changeText: 1,
+				atStart: 'hide'
+			});
+
+			$('.collapseBlockHideMembership').collapser({
+				target: 'next',
+				mode: 'block',
+				showText: 'Show Membership',
+				hideText: 'Hide Membership',
+				changeText: 1,
+				atStart: 'hide'
+			});
+
+			$('.collapseLineShow').collapser({
+				mode: 'lines',
+				showText: '...Show More',
+				hideText: '...Show Less',
+				changeText: 1,
+				atStart: 'hide',
+				truncate: 2
+			});
+
+			$('.collapseLineShowTall').collapser({
+				mode: 'lines',
+				showText: '...Show More',
+				hideText: '...Show Less',
+				changeText: 1,
+				atStart: 'hide',
+				truncate: 8
+			});
+
+			$('.collapseWords li').collapser({
+				mode: 'words',
+				truncate: 2,
+			});
+			
+		});
+		
+		</script>	
+		<style>
+			.show-class{
+				background: #f2f2f2;
+			}
+			.hide-class{
+				background: #fff;
+			}
+		</style>
+		
+		<link href="/assets/ico/crnet-icon-iTunesArtwork.png" rel="apple-touch-icon-precomposed">
+		<link href="/assets/ico/crnet-icon.ico" rel="shortcut icon">
+		
+	</head>
+	
+	
+		<body>
+	
+	
+        <noscript>
+            <div class="wrapper">
+                <div class="wrap three-quarter offset">
+					
+                </div>
+            </div>
+        </noscript>
+        <span id="top"></span>
+        <a class="sr-only" href="#content">Skip navigation</a>
+        <header class="header" role="banner">
+            <div class="wrapper">
+                <div class="branding-lg">
+                    <a class="brand-lg" href="/" title="ClubRegistration.net"><span>ClubRegistration.net</span></a>
+                </div>
+                <div class="branding-sm">
+                    <a class="brand-sm" href="/" title="ClubRegistration.net"><span>ClubRegistration.net</span></a>
+                </div>
+            </div>
+        </header>
+		
+		
+    <nav class="navbar navbar-default" role="navigation">
+        <div class="navbar-header">
+            <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar-collapse">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+            </button>
+        </div>
+
+        <div class="collapse navbar-collapse" id="navbar-collapse">
+            <ul class="nav navbar-nav">			
+				
+				
+                    <li>
+                        <a href="#" class="dropdown-toggle" data-toggle="dropdown"><strong>ClubReg Store</strong> <b class="caret"></b></a>
+                            <ul class="dropdown-menu">
+                                <li><a href="/the-shop/index.cfm">All Products</a></li>
+                                
+                                
+                                <li><a href="/the-shop/index.cfm"><strong>Vinyl Car Numbers</strong></a></li>
+                                <li><a href="/the-shop/product.cfm?productid=1509">Autocross</a></li>
+                                <li><a href="/the-shop/product.cfm?productid=1524">Gumball</a></li>
+                                <li><a href="/the-shop/product.cfm?productid=1512">HPDE</a></li>
+                                <li><a href="/the-shop/product.cfm?productid=968">Pro Panels</a></li>
+                                
+                                
+                                <li class="divider"></li>
+                                <li><a href="/the-shop/product.cfm?productid=66"><strong>Track Maps</strong></a></li>
+                                <li><a href="/the-shop/product.cfm?productid=3">Helmet Names</a></li>
+                                <li><a href="/the-shop/index.cfm#categoryEgoBoosterStageIILicensePlates">License Plates</a></li>
+                                <li><a href="/the-shop/index.cfm#categoryGiftCertificatesGiftCertificates">Gift Certificates</a></li>
+                            </ul>
+                    </li>
+                    <li>
+                        <a href="#" class="dropdown-toggle" data-toggle="dropdown"><strong>Club Stores</strong> <b class="caret"></b></a>
+                        <ul class="dropdown-menu">
+                            <li><a href="/the-shop/clubStores.cfm"><strong>All Club Stores</strong></a></li>
+                            <li class="divider"></li>
+                            
+                            
+                            
+                                        <li><a href="https://clubregistration.net/the-shop/clubStore.cfm?clubStore=Chicago%20Region%20PCA">Chicago Region PCA</a></li>
+                                    
+                                        <li><a href="https://clubregistration.net/the-shop/clubStore.cfm?clubStore=Corvette%20Challenge%20Club">Corvette Challenge Club</a></li>
+                                    
+                                        <li><a href="https://clubregistration.net/the-shop/clubStore.cfm?clubStore=Down%20East%20Region%20PCA">Down East Region PCA</a></li>
+                                    
+                                        <li><a href="https://clubregistration.net/the-shop/clubStore.cfm?clubStore=Everglades%20Region%20PCA">Everglades Region PCA</a></li>
+                                    
+                                        <li><a href="https://clubregistration.net/the-shop/clubStore.cfm?clubStore=Gold%20Coast%20Region%20PCA">Gold Coast Region PCA</a></li>
+                                    
+                                        <li><a href="https://hcrpca.itemorder.com/shop/home/" target="_blank">Hill Country Region PCA</a></li>
+                                    
+                                        <li><a href="https://clubregistration.net/the-shop/clubStore.cfm?clubStore=Just%20Track%20It">Just Track It</a></li>
+                                    
+                                        <li><a href="https://clubregistration.net/the-shop/clubStore.cfm?clubStore=Lone%20Star%20Region%20PCA">Lone Star Region PCA</a></li>
+                                    
+                                        <li><a href="https://ozarklakespca.itemorder.com" target="_blank">Ozark Lakes Region PCA</a></li>
+                                    
+                                        <li><a href="https://clubregistration.net/the-shop/clubStore.cfm?clubStore=PCA%20Club%20Racing">PCA Club Racing</a></li>
+                                    
+                                        <li><a href="https://clubregistration.net/the-shop/clubStore.cfm?clubStore=Southeast%20Michigan%20Region%20PCA">Southeast Michigan Region PCA</a></li>
+                                    
+                        </ul>
+                    </li>
+				
+                        <li><a href="//ontrackinsurance.com" rel="external"><strong>Track Insurance</strong></a></li>
+                        
+						<li>
+							<a href="#" class="dropdown-toggle" data-toggle="dropdown"><strong>Membership</strong> <b class="caret"></b></a>
+							<ul class="dropdown-menu">
+                                
+								
+                                
+								<li><a href="/events/signUp.cfm/event/10766">British Motoring Club</a></li>
+                                <li><a href="/membership/index.cfm?seriesSelected=Just Track It">Just Track It</a></li>
+								<li><a href="https://www.pca.org/user/join/membership" target="_blank">Porsche Club of America</a></li>
+                                <li><a href="/events/signUp.cfm/event/6681">Ultimate Street Car Association</a></li>
+							</ul>
+						</li>
+					
+						<li><a href="/contact-us/"><strong>Contact Us</strong></a></li>
+                        
+                        <li>
+                            <a href="#" class="dropdown-toggle" data-toggle="dropdown"><strong>Fun Stuff</strong> <b class="caret"></b></a>
+                                <ul class="dropdown-menu">
+                                    <li><a href="https://www.youtube.com/watch?t=9&v=xsMMPHMEtL0" target="_blank">Track Day Guide (video)</a></li>
+                                    <li><a href="/racing-quotes/">Racing Quotes</a></li>
+                                    <li><a href="/events/photos/photo_gallery.cfm">Photo Gallery</a></li>
+                                    <li><a href="/screen-saver">Screen Saver (Auto Refreshes)</a></li>
+                                </ul>
+                        </li>
+                        
+                        
+					
+			</ul>
+
+            
+            
+            
+            <ul class="nav navbar-nav navbar-right">
+				
+                    <li><a href="/login.cfm">Login <i class="fa fa-sign-in"></i></a></li>
+                
+            </ul>
+        </div>
+    </nav>
+
+        
+        <section class="content" id="content">
+
+
+<script type="text/javascript">
+    $(document).ready(function() {
+        
+        $("#btnAccountCreate").click(function (e) {
+            window.location= "/driver/sign_up.cfm";
+            return false;
+        });
+
+        $("#btnUSCA").click(function (e) {
+            window.location= "/events/signUp.cfm/event/6681";
+            return false;
+        });
+
+        $("#btn_login").click(function(e) {
+            $("#btn_login_status").removeClass("has-error").addClass("text-info");
+            $("#btn_login_status label").html("Checking access&hellip; <i class=\"fa fa-cog fa-spin\"></i>");
+            // validate and process form here
+            var userName = $("#username").val();
+            var passWord = $("#password").val();
+            $("#btn_login").submit(e);
+            if (userName == "" || userName == null) {
+                $("#username-group").addClass("has-error");
+                $("#username-group label").html("<i class=\"fa fa-times\"></i> Username Required");
+                $("#username").focus();
+                return false;
+            }
+            if (passWord == "" || passWord == null) {
+                $("#password-group").addClass("has-error");
+                $("#password-group label").html("<i class=\"fa fa-times\"></i> Password Required");
+                $("#password").focus();
+                return false;
+            }
+        });
+    });
+    
+</script>
+
+
+	<h1 class="intro">ClubReg <small><em>Event Registration, Car Numbers, Track Maps</em></small></h1>
+
+
+<div class="wrapper" role="main">
+
+    
+
+    <div class="wrap third">
+        
+    
+        <form action="_login_validate.cfm" id="frm_login" method="post" name="frm_login" role="form">
+            <div class="form-group" id="btn_login_status">
+                <label class="control-label">&nbsp;</label>
+            </div>
+			
+			
+				<div class="form-group">
+					<label for="account_type">Account Type</label>
+					<select class="form-control" id="account_type" name="account_type" size="1">
+						<option selected="selected" value="account_registrant">Registrant</option>
+						<option value="account_admin">Club Admin</option>
+					</select>
+				</div>
+			
+            <div class="form-group" id="username-group">
+                <label class="control-label" for="username">Username</label>
+                
+                    <input class="form-control" id="username" name="username" placeholder="Enter Username" type="text">
+                
+            </div>
+            <div class="form-group" id="password-group">
+                <label class="control-label" for="password">Password</label> <small>(<em>case sensitive</em>)</small>
+                <input class="form-control" id="password" name="password" placeholder="Enter Password" type="password">
+            </div>
+            <div class="form-group">
+                <div class="checkbox">
+                    <a class="pull-right" href="/forgot-password">Forgot Password</a>
+                    
+                </div>
+            </div>
+            <div class="text-center">
+                <button class="btn btn-default btn-120" id="btn_login" name="btn_login" type="submit">Login</button> <strong>OR</strong>
+                
+                
+                    <button class="btn btn-default btn-120" id="btnAccountCreate" name="btnAccountCreate">Create Account</button>
+                                
+            </div>
+        </form>
+        
+        
+    </div>
+	
+	
+		<div class="wrap third">
+			<h2><em>&nbsp;</em></h2>
+			
+	<div class="event-image">
+		
+			<a href="/events/photos/event_photo.cfm/photoID/39587" title="View more photos from this event."><img id="slides" src="/assets/img/eventPhotosSet11/Calliope%2Ejpg" style="height: 350px;" alt="View more photos from this event."></a>
+		
+	</div>
+
+		</div>
+		<div class="wrap third">
+			<h2><em>&nbsp;</em></h2>
+			
+			<div class="sponsors-image text-center">
+			
+				
+					<small><em>ClubRegistration.net sponsor</em></small>
+				
+					<a href="http://www.driveusca.com" target="_blank">
+						
+							<img src="https://clubregistration.net/assets/img/sponsors/USCA%2Epng" alt="Ultimate Street Car Association" style="width: 350px;">
+						
+					</a>
+				
+					<p class="alert alert-info text-center" style="width: 312px;">Real Cars - Real Tracks<br>Real People - Real Fun</p>
+				
+			</div>
+		
+		</div>
+	
+</div>
+
+
+        </section>
+		<footer class="footer" role="contentinfo">
+			<div class="wrapper">
+				
+				
+	<div class="text-center">
+		
+			<a href="/racing-quotes">
+				<strong><em>You know you're a racer if&hellip;</em></strong>
+			</a>
+			<em>You are behind on bills but your mechanic is paid up.</em>
+		
+	</div>
+	<br>
+
+        <div class="text-center" style="padding-bottom: 10px;">
+            
+                <table style="margin: 0 auto;">
+                    <tr>
+                         
+                            <td style="text-align: center; vertical-align: top; padding-right: 10px;">
+                                
+                                        <a href="//clubregistration.net/the-shop/product.cfm?productid=1512">
+                                            <img class="product-image" src="//clubregistration.net/assets/img/products/1512Page1.png" alt="HPDE 10"" style="width: 100px;">
+                                        </a>
+                                    
+                            </td>
+                        
+                        <td style="text-align: left; vertical-align: top; width: 600px;">
+                            
+                                    <a href="https://clubregistration.net/the-shop/product.cfm?productid=1512"><strong>HPDE 10"</strong></a>&nbsp;($25.99)
+                                    <br>
+                                    <small><em>Don't get stuck at the track using that blue painter's tape!<br><ul><br><li>(2) - 10" tall numbers; up to 16" wide. Panel size: 12"x 18"<br><li>Optional Text available. Add your name, club, or race team!<br><li>Upgrade your order with a matching license plate! Number is 4" tall.<br></ul><br>NOTE: Reusable & Magnetic Panels automatically come with a white background, unless otherwise specified.<br><br><center><strong>Not seeing the font or color you want?<br>Call our office at 512-273-5016 for a custom order!</strong></center></em></small>
+                                
+                        </td>
+                    </tr>
+                </table>
+            
+        </div>
+    
+
+                <hr>
+				
+				<div class="legal">
+					<ul>
+						<li>Copyright &copy; 2026 ClubRegistration.net LLC. All rights reserved.</li>
+						<li><a href="/privacy/" title="Privacy Policy">Privacy Policy</a></li>
+						<li>Office: 512.273.5016</li>
+                        <li><a href="mailto:support@clubregistration.net">support@clubregistration.net</a></li>
+					</ul>
+				</div>
+                
+                
+			</div>
+		</footer>
+        <script src="/assets/js/bootstrap.min.js?v=3.0.0"></script>
+        <script src="/assets/js/holder.js?v=2.0.0"></script>
+        
+        <script src="/assets/js/jquery.smooth-scroll.min.js?v=1.4.11"></script>
+        <script src="/assets/js/scripts.js"></script>
+        <script src="/assets/js/common.js"></script>
+		<script src="/assets/js/libs/DataTables-1.9.4/media/js/jquery.dataTables.min.js?v=1.9.4"></script>
+    </body>
+</html>

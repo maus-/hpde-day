@@ -121,8 +121,11 @@ class Fetcher:
                         or self.bytes > self.settings.source_bytes
                     ):
                         raise FetchFailure("Document or source byte budget exceeded")
+                decoded_headers = dict(response.headers)
+                decoded_headers.pop("content-encoding", None)
+                decoded_headers.pop("content-length", None)
                 return httpx.Response(
-                    response.status_code, headers=response.headers, content=bytes(chunks)
+                    response.status_code, headers=decoded_headers, content=bytes(chunks)
                 )
 
     async def _robots(self, url: str) -> None:
