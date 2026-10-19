@@ -17,6 +17,44 @@ class SpeedVentures(Source):
         soup = BeautifulSoup(doc.content, "html.parser")
         cards = soup.select('a.absolutelink[href*="Detail.aspx"]')
         result = ExtractionResult(complete=bool(cards))
+        if not cards:
+            fields = {}
+            for p in soup.select("p"):
+                label = p.select_one("span.font-weight-bold")
+                if label:
+                    key = label.get_text(strip=True).rstrip(":").lower()
+                    fields[key] = p.get_text(" ", strip=True).split(":", 1)[-1].strip()
+            if fields.get("date") or fields.get("dates"):
+                try:
+                    detail_title = fields.get("track", "")
+                    # Page description precedes the structured facts; avoid generic FAQs/footer.
+                    text = soup.get_text(" ", strip=True).split("Event Information:", 1)[0]
+                    event = make_candidate(
+                        doc,
+                        self.source_id,
+                        self.organizer,
+                        detail_title,
+                        detail_title,
+                        fields.get("dates") or fields["date"],
+                        text,
+                        url=doc.url,
+                        event_id=parse_qs(urlsplit(doc.url).query).get("id", [None])[0],
+                    )
+                    event.track_config = fields.get("configuration")
+                    if event.track_config:
+                        from ..models import Evidence
+
+                        event.evidence.append(
+                            Evidence(
+                                field="track_config", source_url=doc.url, quote=event.track_config
+                            )
+                        )
+                    event.authority = 3
+                    result.candidates.append(event)
+                    result.complete = True
+                except ValueError as exc:
+                    result.reviews.append(rejected(doc, str(fields), exc))
+            return result
         for anchor in cards:
             card = anchor.parent
             if card is None:

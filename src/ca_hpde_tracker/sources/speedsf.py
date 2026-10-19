@@ -18,6 +18,7 @@ class SpeedSF(Source):
         "www.motorsportreg.com",
         "speedsf.motorsportreg.com",
         "images.squarespace-cdn.com",
+        "msreg.com",
     }
 
     async def collect(self, context):

@@ -29,6 +29,9 @@ def parse_dates(text: str, year: int | None = None) -> tuple[str, str]:
     if numeric:
         dates = [parse(x, dayfirst=False).date().isoformat() for x in numeric]
         return dates[0], dates[-1]
+    explicit = re.findall(rf"\b({MONTH}\s+\d{{1,2}},?\s+20\d{{2}})\b", text, re.I)
+    if len(explicit) >= 2:
+        return parse(explicit[0]).date().isoformat(), parse(explicit[-1]).date().isoformat()
     found_year = re.search(r"\b(20\d{2})\b", text)
     if found_year:
         year = int(found_year[1])
@@ -246,6 +249,7 @@ class Source:
                 detail = parse_detail(doc, self.source_id, self.organizer)
                 if not detail.candidates:
                     detail = await self.parse_or_extract(doc, context)
+                result.complete &= detail.complete
                 matching = [
                     c
                     for c in detail.candidates

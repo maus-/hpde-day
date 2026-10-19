@@ -35,7 +35,12 @@ def same_event(a: Event, b: Event) -> bool:
     if a.layout_id and b.layout_id and a.layout_id != b.layout_id:
         return False
     if a.registration_url and b.registration_url:
-        return registration_key(a.registration_url) == registration_key(b.registration_url)
+        if registration_key(a.registration_url) == registration_key(b.registration_url):
+            return True
+        # Directory summaries and direct organizer pages use different URLs.
+        # Distinct registrations from the same source must remain separate.
+        if not a.source_ids or not b.source_ids or set(a.source_ids) & set(b.source_ids):
+            return False
     return bool(
         a.layout_id
         and a.layout_id == b.layout_id

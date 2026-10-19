@@ -119,3 +119,40 @@ def test_club_public_event_scope():
     result = ClubRegistration().parse_document(doc)
     assert result.candidates[0].instruction_available is True
     assert result.candidates[0].end_date == "2026-11-22"
+
+
+def test_speed_district_list_offers_and_event_status():
+    from ca_hpde_tracker.sources.motorsportreg import parse_detail
+
+    result = parse_detail(fixture("sd-detail"), "speed_district", "Speed District")
+    assert len(result.candidates) == 1
+    e = result.candidates[0]
+    assert e.price_usd == 300
+    assert e.registration_status == "Open"
+    assert e.event_type == "Open Track"
+    assert "Big Willow" in e.venue
+
+
+def test_speed_ventures_details_single_and_multiday():
+    from ca_hpde_tracker.sources.speed_ventures import SpeedVentures
+
+    single = SpeedVentures().parse_document(fixture("sv-detail")).candidates[0]
+    assert single.instruction_available is True
+    assert single.track_config
+    multi = SpeedVentures().parse_document(fixture("sv-multi")).candidates[0]
+    assert multi.start_date == "2026-10-24"
+    assert multi.end_date == "2026-10-25"
+
+
+def test_explicit_crossyear_range():
+    from ca_hpde_tracker.sources.base import parse_dates
+
+    assert parse_dates("December 31, 2026 - January 1, 2027") == ("2026-12-31", "2027-01-01")
+
+
+def test_open_track_detail_not_rejected_as_unknown_type():
+    from ca_hpde_tracker.sources.motorsportreg import parse_detail
+
+    doc = fixture("hod-detail")
+    doc.content = doc.content.replace(b"HPDE", b"Open Track")
+    assert parse_detail(doc, "motorsportreg", "Test").candidates[0].event_type == "Open Track"

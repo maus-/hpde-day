@@ -1,5 +1,6 @@
 import json
 import re
+from decimal import Decimal
 from urllib.parse import urlencode, urljoin
 
 from bs4 import BeautifulSoup
@@ -29,22 +30,50 @@ def parse_detail(doc: FetchDocument, source: str, organizer: str) -> ExtractionR
                 description = BeautifulSoup(obj.get("description", ""), "html.parser").get_text(
                     " ", strip=True
                 )
+                intro = soup.get_text(" ", strip=True).split("About this event", 1)[0]
                 event_type = (
-                    "HPDE" if re.search(r"\bHPDE\b", soup.get_text(" ", strip=True)) else ""
+                    "HPDE"
+                    if re.search(r"\bHPDE\b", intro)
+                    else "Open Track"
+                    if re.search(r"open track|track day", intro, re.I) or source == "speed_district"
+                    else ""
                 )
+                offers = obj.get("offers") or []
+                offers = offers if isinstance(offers, list) else [offers]
+                offer = offers[0] if offers else {}
                 candidate = make_candidate(
                     doc,
                     source,
                     (obj.get("organizer") or {}).get("name", organizer),
                     obj["name"],
-                    venue,
+                    venue + " " + obj["name"],
                     obj["startDate"][:10] + " " + (obj.get("endDate") or obj["startDate"])[:10],
                     obj["name"] + " " + description,
                     event_type=event_type,
-                    url=(obj.get("offers") or {}).get("url", doc.url),
+                    url=offer.get("url", doc.url),
                 )
                 candidate.authority = 3
-                candidate.cancelled = obj.get("eventStatus", "").endswith("EventCancelled")
+                statuses = obj.get("eventStatus") or []
+                statuses = statuses if isinstance(statuses, list) else [statuses]
+                candidate.cancelled = any(str(s).endswith("EventCancelled") for s in statuses)
+                usd = [
+                    Decimal(str(o["price"]))
+                    for o in offers
+                    if o.get("priceCurrency") == "USD" and o.get("price") is not None
+                ]
+                if usd:
+                    candidate.price_usd = min(usd)
+                    candidate.price_notes = (
+                        "Lowest published entry offer; confirm group/package and extras."
+                    )
+                    candidate.evidence.append(
+                        Evidence(field="price_usd", source_url=doc.url, quote=json.dumps(offers))
+                    )
+                availability = {str(o.get("availability", "")).split("/")[-1] for o in offers}
+                if "InStock" in availability:
+                    candidate.registration_status = "Open"
+                elif availability and availability <= {"SoldOut", "OutOfStock"}:
+                    candidate.registration_status = "Sold Out"
                 # Detail text must stop before related-event recommendations.
                 text = soup.get_text(" ", strip=True)
                 if "About this event" in text:
@@ -180,6 +209,11 @@ class MotorsportReg(Source):
                 detail = parse_detail(doc, self.source_id, candidate.organizer)
                 if len(detail.candidates) == 1:
                     new = detail.candidates[0]
+                    if not new.event_type:
+                        new.event_type = candidate.event_type
+                        new.evidence.extend(
+                            e for e in candidate.evidence if e.field == "event_type"
+                        )
                     new.source_event_id = candidate.source_event_id
                     result.candidates[i] = new
                 else:
