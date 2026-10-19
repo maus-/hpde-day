@@ -16,6 +16,7 @@ async def test_cache_offline_and_conditional(tmp_path):
     requests = []
 
     def handler(request):
+        assert request.extensions["sni_hostname"] == "example.com"
         requests.append(request)
         if request.url.path == "/robots.txt":
             return httpx.Response(200, text="User-agent: *\nAllow: /")

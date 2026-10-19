@@ -110,7 +110,7 @@ class Fetcher:
                 "GET",
                 target,
                 headers={**headers, "Host": host},
-                extensions={"sni_hostname": host.encode()},
+                extensions={"sni_hostname": host},
             ) as response:
                 chunks = bytearray()
                 async for chunk in response.aiter_bytes():
