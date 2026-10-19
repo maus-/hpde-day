@@ -174,6 +174,7 @@ class MotorsportReg(Source):
                 result.reviews.extend(parsed.reviews)
                 result.complete &= parsed.complete
                 result.stale |= doc.stale
+                result.observed_at = min(result.observed_at, doc.fetched_at)
                 total = int(payload["totalRecords"])
                 seen += len(payload["events"])
                 if payload.get("wasRadiusExpanded") or payload.get("wasRadiusRemoved"):
@@ -218,13 +219,14 @@ class MotorsportReg(Source):
                     result.candidates[i] = new
                 else:
                     result.warnings.append(f"Detail not understood: {candidate.details_url}")
-                    result.complete = False
+                    result.enrichment_complete = False
                 result.stale |= doc.stale
             except Exception as exc:
-                result.complete = False
+                result.enrichment_complete = False
                 result.warnings.append(
                     f"Detail unavailable: {candidate.details_url}: {type(exc).__name__}"
                 )
         if len(upcoming) > context.settings.max_details:
+            result.enrichment_complete = False
             result.warnings.append("Detail budget reached; remaining entries use search evidence")
         return result

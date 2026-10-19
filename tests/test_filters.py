@@ -7,6 +7,8 @@ def test_default_and_instruction_only(event_factory):
     events = [event_factory(instruction_available=x) for x in [True, False, None]]
     assert len(select_events(events, FilterSpec(), today=date(2026, 10, 19))) == 3
     assert len(select_events(events, FilterSpec(novice_only=True), today=date(2026, 10, 19))) == 1
+    advanced = event_factory(novice_friendly=False, instruction_available=True)
+    assert not select_events([advanced], FilterSpec(novice_only=True), today=date(2026, 10, 19))
 
 
 def test_sound_and_mixed_weekend(event_factory):

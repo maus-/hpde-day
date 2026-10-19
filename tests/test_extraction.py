@@ -3,6 +3,7 @@ from io import BytesIO
 from types import SimpleNamespace
 
 from PIL import Image
+import pytest
 
 
 def test_image_preparation_retains_locator():
@@ -133,3 +134,109 @@ async def test_missing_key_and_fake_evidence(tmp_path):
     assert result.candidates == []
     assert result.reviews
     assert not result.complete
+
+
+def test_image_only_pdf_pages_keep_page_evidence():
+    from ca_hpde_tracker.extraction.documents import prepare_document
+    from ca_hpde_tracker.extraction.schemas import ExtractionContext
+    from ca_hpde_tracker.fetch import FetchDocument
+
+    buffer = BytesIO()
+    Image.new("RGB", (320, 240), "white").save(buffer, format="PDF")
+    ctx = ExtractionContext(
+        source_id="test",
+        document_url="https://example.com/calendar.pdf",
+        observed_date=date(2026, 10, 19),
+    )
+    doc = prepare_document(
+        FetchDocument(url=ctx.document_url, content=buffer.getvalue(), mime="application/pdf"), ctx
+    )
+    assert len(doc.images) == 1
+    assert doc.images[0].page_number == 1
+    assert doc.images[0].locator == ctx.document_url
+    assert doc.images[0].data_url.startswith("data:image/jpeg;base64,")
+
+
+@pytest.mark.parametrize("mode", ["refused", "malformed"])
+async def test_refusal_and_malformed_response_remain_partial(tmp_path, mode):
+    from ca_hpde_tracker.cache import Cache
+    from ca_hpde_tracker.config import Settings
+    from ca_hpde_tracker.extraction.documents import prepare_document
+    from ca_hpde_tracker.extraction.openai import Extractor
+    from ca_hpde_tracker.extraction.schemas import ExtractionContext
+    from ca_hpde_tracker.fetch import FetchDocument
+
+    class Client:
+        @property
+        def responses(self):
+            return self
+
+        async def parse(self, **kwargs):
+            return SimpleNamespace(
+                status="completed", output_parsed=None if mode == "refused" else [], usage=None
+            )
+
+    ctx = ExtractionContext(
+        source_id="test", document_url="https://example.com/", observed_date=date(2026, 10, 19)
+    )
+    doc = prepare_document(FetchDocument(url=ctx.document_url, content=b"Unknown schedule"), ctx)
+    result = await Extractor(Settings(openai_key="test"), Cache(tmp_path), client=Client()).extract(
+        doc, ctx
+    )
+    assert not result.complete
+    assert not result.candidates
+    assert result.warnings
+
+
+async def test_multiple_flyer_events_keep_attributes_separate_and_ambiguous_year_review(tmp_path):
+    from ca_hpde_tracker.cache import Cache
+    from ca_hpde_tracker.config import Settings
+    from ca_hpde_tracker.extraction.documents import prepare_document
+    from ca_hpde_tracker.extraction.openai import Extractor
+    from ca_hpde_tracker.extraction.schemas import ExtractionContext, ExtractionPayload
+    from ca_hpde_tracker.fetch import FetchDocument
+    from ca_hpde_tracker.normalize import normalize
+    from ca_hpde_tracker.models import ReviewItem
+
+    text = "November 7, 2026 Laguna Seca HPDE 105dB $300. January 3 Laguna Seca HPDE 92dB $400."
+    ctx = ExtractionContext(
+        source_id="test", document_url="https://example.com/", observed_date=date(2026, 10, 19)
+    )
+    rows = []
+    for start, db, price, quote in [
+        ("2026-11-07", 105, 300, text.split(". ")[0]),
+        ("January 3", 92, 400, text.split(". ")[1]),
+    ]:
+        rows.append(
+            dict(
+                source_id="test",
+                title="HPDE",
+                organizer="Test",
+                start_date=start,
+                venue="Laguna Seca",
+                event_type="HPDE",
+                sound_limit_db=db,
+                price_usd=price,
+                evidence=[
+                    dict(field=f, source_url=ctx.document_url, quote=quote)
+                    for f in ["start_date", "venue", "event_type", "sound_limit_db", "price_usd"]
+                ],
+            )
+        )
+
+    class Client:
+        @property
+        def responses(self):
+            return self
+
+        async def parse(self, **kwargs):
+            return SimpleNamespace(
+                status="completed", output_parsed=ExtractionPayload(events=rows), usage=None
+            )
+
+    doc = prepare_document(FetchDocument(url=ctx.document_url, content=text.encode()), ctx)
+    result = await Extractor(Settings(openai_key="test"), Cache(tmp_path), client=Client()).extract(
+        doc, ctx
+    )
+    assert [(c.sound_limit_db, c.price_usd) for c in result.candidates] == [(105, 300), (92, 400)]
+    assert isinstance(normalize(result.candidates[1], today=ctx.observed_date), ReviewItem)

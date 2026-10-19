@@ -3,7 +3,7 @@ from collections.abc import Sequence
 from contextlib import contextmanager
 from pathlib import Path
 
-from .models import Event, ReviewItem, SourceHealth
+from .models import Event, ReviewItem, SourceHealth, utcnow
 from .reconcile import reconcile
 from .sources.base import SourceResult
 
@@ -50,6 +50,17 @@ class Repository:
             complete = result.complete and (bool(normalized) or result.recognized_empty)
             if complete:
                 db.execute("UPDATE observations SET active=0 WHERE source=?", (result.source_id,))
+            else:
+                # Only observations not refreshed below are stale after partial discovery.
+                for key, payload in db.execute(
+                    "SELECT key,payload FROM observations WHERE source=? AND active=1",
+                    (result.source_id,),
+                ).fetchall():
+                    retained = Event.model_validate_json(payload).model_copy(update={"stale": True})
+                    db.execute(
+                        "UPDATE observations SET payload=? WHERE key=?",
+                        (retained.model_dump_json(), key),
+                    )
             for event in normalized:
                 event = event.model_copy(update={"stale": result.stale})
                 for key in event.observation_keys:
@@ -60,11 +71,11 @@ class Repository:
             health = SourceHealth(
                 source_id=result.source_id,
                 state="verified"
-                if complete and not result.stale
+                if complete and not result.stale and result.enrichment_complete
                 else "partial"
                 if normalized
                 else "unavailable",
-                last_attempt=result.observed_at,
+                last_attempt=utcnow(),
                 last_success=result.observed_at
                 if complete and not result.stale
                 else previous.last_success,
@@ -86,29 +97,26 @@ class Repository:
             old = [
                 Event.model_validate_json(r[0]) for r in db.execute("SELECT payload FROM events")
             ]
-            stale_sources = {
-                h.source_id
-                for h in (
-                    SourceHealth.model_validate_json(r[0])
-                    for r in db.execute("SELECT payload FROM health")
-                )
-                if h.stale
-            }
             current = [
                 Event.model_validate_json(r[0])
                 for r in db.execute("SELECT payload FROM observations WHERE active=1")
             ]
-            current = [
-                e.model_copy(update={"stale": e.stale or bool(set(e.source_ids) & stale_sources)})
-                for e in current
-            ]
             merged = reconcile(old, current)
             ids = {e.event_id for e in merged.events}
+            absorbed = {
+                e.event_id
+                for e in old
+                if e.event_id not in ids
+                and e.observation_keys
+                and all(key in merged.mappings for key in e.observation_keys)
+            }
             events = merged.events + [
                 e.model_copy(update={"unconfirmed": True, "stale": True})
                 for e in old
-                if e.event_id not in ids
+                if e.event_id not in ids and e.event_id not in absorbed
             ]
+            for event_id in absorbed:
+                db.execute("DELETE FROM events WHERE id=?", (event_id,))
             for event in events:
                 db.execute(
                     "INSERT OR REPLACE INTO events VALUES (?,?)",

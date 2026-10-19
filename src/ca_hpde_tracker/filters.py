@@ -34,7 +34,9 @@ def select_events(
         track = f"{e.track_canonical} {e.track_config or ''} {e.layout_id or ''}".lower()
         if filters.tracks and not any(t.lower() in track for t in filters.tracks):
             continue
-        if filters.novice_only and e.instruction_available is not True:
+        if filters.novice_only and (
+            e.instruction_available is not True or e.novice_friendly is False
+        ):
             continue
         if filters.porsche_only and not e.porsche_specific:
             continue

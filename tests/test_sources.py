@@ -156,3 +156,103 @@ def test_open_track_detail_not_rejected_as_unknown_type():
     doc = fixture("hod-detail")
     doc.content = doc.content.replace(b"HPDE", b"Open Track")
     assert parse_detail(doc, "motorsportreg", "Test").candidates[0].event_type == "Open Track"
+
+
+def test_advanced_only_instruction_not_novice_coaching():
+    from ca_hpde_tracker.sources.base import facts
+
+    data = facts(
+        "Experienced drivers only, no novices this weekend. In-car instruction provided for intermediate drivers.",
+        "2026-11-07",
+        "2026-11-07",
+    )
+    assert data["novice_friendly"] is False
+    assert data.get("instruction_available") is not True
+
+
+async def test_detail_failure_preserves_complete_discovery(candidate_factory, tmp_path):
+    from datetime import date
+    from ca_hpde_tracker.sources.base import Source, SourceContext
+    from ca_hpde_tracker.extraction.schemas import ExtractionResult
+    from ca_hpde_tracker.config import Settings
+
+    class FakeFetcher:
+        async def fetch(self, url, **kwargs):
+            if url.endswith("/listing"):
+                return FetchDocument(url=url, content=b"<p>calendar</p>")
+            raise RuntimeError("detail failed")
+
+    class One(Source):
+        source_id = "test"
+        start_url = "https://example.com/listing"
+
+        def parse_document(self, doc):
+            return ExtractionResult(
+                complete=True,
+                candidates=[candidate_factory(registration_url="https://example.com/detail")],
+            )
+
+    result = await One().collect(
+        SourceContext(FakeFetcher(), None, Settings(cache_dir=tmp_path), date(2026, 10, 19))
+    )
+    assert result.complete
+    assert not result.enrichment_complete
+    assert result.warnings
+
+
+async def test_speedsf_collects_both_published_seasons(candidate_factory, tmp_path):
+    from datetime import date
+    from ca_hpde_tracker.sources.base import SourceContext
+    from ca_hpde_tracker.sources.speedsf import SpeedSF
+    from ca_hpde_tracker.extraction.schemas import ExtractionResult
+    from ca_hpde_tracker.config import Settings
+
+    class FakeFetcher:
+        async def fetch(self, url, **kwargs):
+            return FetchDocument(
+                url=url, content=b'<a href="/events2026">2026</a><a href="/events2027">2027</a>'
+            )
+
+    class Seasons(SpeedSF):
+        def parse_document(self, doc):
+            year = doc.url[-4:]
+            return ExtractionResult(
+                complete=True,
+                candidates=[
+                    candidate_factory(start_date=year + "-11-07", end_date=year + "-11-08")
+                ],
+            )
+
+    result = await Seasons().collect(
+        SourceContext(FakeFetcher(), None, Settings(cache_dir=tmp_path), date(2026, 10, 19))
+    )
+    assert {e.start_date for e in result.candidates} == {"2026-11-07", "2027-11-07"}
+
+
+async def test_detail_does_not_erase_known_layout(candidate_factory, tmp_path):
+    from datetime import date
+    from ca_hpde_tracker.sources.base import Source, SourceContext
+    from ca_hpde_tracker.extraction.schemas import ExtractionResult
+    from ca_hpde_tracker.config import Settings
+
+    class FakeFetcher:
+        async def fetch(self, url, **kwargs):
+            return FetchDocument(url=url, content=b"<p>event</p>")
+
+    class One(Source):
+        source_id = "test"
+        start_url = "https://example.com/listing"
+
+        def parse_document(self, doc):
+            venue = "Big Willow" if doc.url.endswith("/listing") else "Willow Springs Raceway"
+            return ExtractionResult(
+                complete=True,
+                candidates=[
+                    candidate_factory(venue=venue, registration_url="https://example.com/detail")
+                ],
+            )
+
+    result = await One().collect(
+        SourceContext(FakeFetcher(), None, Settings(cache_dir=tmp_path), date(2026, 10, 19))
+    )
+    assert result.candidates[0].venue == "Big Willow"

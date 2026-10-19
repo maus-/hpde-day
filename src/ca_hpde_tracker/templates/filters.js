@@ -3,7 +3,7 @@ function matches(e, f, today) {
   if (f.region !== 'all' && e.region.toLowerCase() !== f.region) return false;
   const track = `${e.track_canonical} ${e.track_config || ''} ${e.layout_id || ''}`.toLowerCase();
   if (f.tracks.length && !f.tracks.some(t => track.includes(t.toLowerCase()))) return false;
-  if (f.novice_only && e.instruction_available !== true) return false;
+  if (f.novice_only && (e.instruction_available !== true || e.novice_friendly === false)) return false;
   if (f.porsche_only && !e.porsche_specific) return false;
   if (f.hide_strict_sound && e.sound_limit_db !== null && e.sound_limit_db <= 92) return false;
   if (f.days !== 'all') {

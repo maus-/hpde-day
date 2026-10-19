@@ -46,7 +46,6 @@ def same_event(a: Event, b: Event) -> bool:
         and a.layout_id == b.layout_id
         and a.organizer == b.organizer
         and (a.price_usd is None or b.price_usd is None or a.price_usd == b.price_usd)
-        and a.price_notes == b.price_notes
     )
 
 

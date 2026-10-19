@@ -76,7 +76,7 @@ def facts(text: str, start: str, end: str) -> dict[str, Any]:
         result["novice_friendly"] = False
     elif novice:
         result["novice_friendly"] = True
-    if novice and coaching:
+    if novice and coaching and result.get("novice_friendly") is not False:
         result["instruction_available"] = True
         result["novice_details"] = text[
             max(0, min(novice.start(), coaching.start()) - 30) : max(novice.end(), coaching.end())
@@ -159,6 +159,7 @@ def make_candidate(
 
 class SourceResult(ExtractionResult):
     source_id: str
+    enrichment_complete: bool = True
     recognized_empty: bool = False
     observed_at: datetime = Field(default_factory=utcnow)
     stale: bool = False
@@ -228,6 +229,8 @@ class Source:
             if (c.end_date or c.start_date) >= context.today.isoformat()
         ]
         result.candidates = future
+        if documents:
+            result.observed_at = min(doc.fetched_at for doc in documents)
         visited = {d.url for d in documents}
         count = 0
         for index, candidate in enumerate(list(result.candidates)):
@@ -235,7 +238,7 @@ class Source:
             if not url or url in visited:
                 continue
             if count >= context.settings.max_details:
-                result.complete = False
+                result.enrichment_complete = False
                 result.warnings.append("Detail-page budget reached; some fields remain unknown")
                 break
             visited.add(url)
@@ -249,7 +252,7 @@ class Source:
                 detail = parse_detail(doc, self.source_id, self.organizer)
                 if not detail.candidates:
                     detail = await self.parse_or_extract(doc, context)
-                result.complete &= detail.complete
+                result.enrichment_complete &= detail.complete
                 matching = [
                     c
                     for c in detail.candidates
@@ -257,6 +260,8 @@ class Source:
                 ]
                 if len(matching) == 1:
                     new = matching[0]
+                    listed_venue = match_venue(candidate.venue, candidate.track_config)
+                    detailed_venue = match_venue(new.venue, new.track_config)
                     values = new.model_dump(
                         exclude={
                             "source_id",
@@ -274,6 +279,13 @@ class Source:
                         if v is not None and v != "" and v != "Unknown" and v != []
                     }
                     updates["evidence"] = candidate.evidence + new.evidence
+                    if (
+                        listed_venue
+                        and listed_venue.layout_id
+                        and detailed_venue
+                        and not detailed_venue.layout_id
+                    ):
+                        updates["venue"] = candidate.venue
                     updates["authority"] = 3
                     updates["observed_at"] = min(candidate.observed_at, new.observed_at)
                     result.candidates[index] = candidate.model_copy(update=updates)
@@ -281,7 +293,7 @@ class Source:
                 result.warnings.extend(detail.warnings)
                 result.stale |= doc.stale
             except Exception as exc:
-                result.complete = False
+                result.enrichment_complete = False
                 result.warnings.append(f"Detail unavailable: {url}: {type(exc).__name__}")
         # Calendar assets only; do not send unrelated photography to the model.
         for doc in documents:
@@ -318,6 +330,8 @@ class Source:
                 except Exception as exc:
                     result.complete = False
                     result.warnings.append(f"Calendar asset unavailable: {type(exc).__name__}")
+        if result.complete and documents and not result.candidates:
+            result.recognized_empty = True
         if not result.candidates and not result.recognized_empty:
             result.complete = False
             result.warnings.append(

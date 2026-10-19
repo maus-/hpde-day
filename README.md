@@ -97,6 +97,8 @@ uv build
 
 Tests use public-response fixtures and explicit test-only examples. No paid OpenAI calls or live source requests occur in the normal test suite. Browser tests exercise offline filtering, safe rendering, mobile overflow, and Python/JavaScript parity.
 
+See [verification record](docs/verification.md) for live results, independent-review fixes, and remaining limitations. A partial detail page leaves unknown fields and warnings; it does not make newly fetched listing data stale. Calendar assets that cannot be extracted still make discovery partial.
+
 ### Code map
 
 `models.py` and `venues.py` define event and venue contracts; `fetch.py` / `cache.py` control access; `extraction/` handles bounded documents and OpenAI; `sources/` contains the seven adapters; `normalize.py` / `reconcile.py` / `repository.py` retain source evidence and stable identities; `filters.py` drives selection; `outputs/` and `templates/` produce terminal, HTML, and ICS; `cli.py` orchestrates a run.

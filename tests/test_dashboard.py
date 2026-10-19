@@ -103,3 +103,18 @@ def test_browser_python_filter_parity(tmp_path, event_factory, browser):
         expected = [e.event_id for e in select_events(events, spec, today=date(2026, 11, 7))]
         assert actual == expected
     page.close()
+
+
+def test_opened_later_hides_ended_events_in_california(tmp_path, event_factory, browser):
+    from datetime import UTC, datetime
+    from ca_hpde_tracker.outputs.html import write_dashboard
+
+    path = tmp_path / "schedule.html"
+    write_dashboard(
+        ScheduleSnapshot(events=[event_factory()]), FilterSpec(), path, today=date(2026, 10, 19)
+    )
+    page = browser.new_page(offline=True)
+    page.clock.install(time=datetime(2026, 11, 9, 8, 1, tzinfo=UTC))
+    page.goto(path.as_uri())
+    assert page.locator("tbody tr").count() == 0
+    page.close()

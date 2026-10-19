@@ -27,10 +27,28 @@ class SpeedSF(Source):
             self.start_url, refresh=context.refresh, offline=context.offline
         )
         soup = BeautifulSoup(doc.content, "html.parser")
-        link = soup.select_one('a[href^="/events20"]')
-        if link:
-            self.start_url = urljoin(doc.url, str(link["href"]))
-        return await super().collect(context)
+        links = sorted(
+            {
+                urljoin(doc.url, str(link["href"]))
+                for link in soup.select('a[href^="/events20"]')
+                if re.search(r"/events(20\d{2})(?:/|$)", str(link["href"]))
+            }
+        )
+        current = [
+            url
+            for url in links
+            if (year_match := re.search(r"events(20\d{2})", url))
+            and int(year_match[1]) >= context.today.year
+        ]
+        self._schedule_urls = (current or links or [self.start_url])[: context.settings.max_pages]
+        result = await super().collect(context)
+        if len(current or links) > context.settings.max_pages:
+            result.complete = False
+            result.warnings.append("Season discovery exceeded page budget")
+        return result
+
+    def seed_urls(self, context):
+        return getattr(self, "_schedule_urls", [self.start_url])
 
     def parse_document(self, doc: FetchDocument) -> ExtractionResult:
         soup = BeautifulSoup(doc.content, "html.parser")

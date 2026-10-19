@@ -39,9 +39,7 @@ async def collect_schedule(
                         events.append(item)
                     else:
                         reviews.append(item)
-                # Ambiguous candidates must not make a partial source look authoritative.
-                if reviews:
-                    result.complete = False
+                # Candidate review and detail gaps do not invalidate a fully traversed listing.
                 repository.apply_source(result, events, reviews)
         finally:
             await extractor.close()

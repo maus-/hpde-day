@@ -38,6 +38,7 @@ def test_matching_direct_and_directory_listing(event_factory):
     a = event_factory(
         registration_url="https://example.com/direct", source_ids=["direct"], price_usd=300
     )
+    a.price_notes = "Published starting/base price; confirm package."
     b = event_factory(
         registration_url="https://www.motorsportreg.com/events/example",
         source_ids=["motorsportreg"],
