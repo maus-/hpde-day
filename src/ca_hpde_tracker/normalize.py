@@ -14,7 +14,7 @@ def organizer_name(value: str) -> str:
         (r"speed\s*sf", "SpeedSF"),
         (r"speed ventures", "Speed Ventures"),
         (r"speed district", "Speed District"),
-        (r"so\s*cal drivers", "SoCal Drivers Club"),
+        (r"so\s*cal drivers|^sdc$", "SoCal Drivers Club"),
         (r"porsche owners club|\bpoc\b", "Porsche Owners Club"),
     ]:
         if re.search(pattern, value, re.I):

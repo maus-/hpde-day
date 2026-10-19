@@ -7,15 +7,23 @@ from jinja2 import Environment, PackageLoader, select_autoescape
 from ..cache import atomic_write
 from ..filters import FilterSpec, select_events
 from ..models import ScheduleSnapshot
+from ..normalize import organizer_name
 from ..venues import match_venue
+from .calendar import build_calendar
 
 
 def write_dashboard(
     snapshot: ScheduleSnapshot, filters: FilterSpec, path: Path, *, today: date
 ) -> None:
     events = []
-    for event in select_events(snapshot.events, FilterSpec(), today=today):
+    upcoming = select_events(snapshot.events, FilterSpec(), today=today)
+    calendar = build_calendar(upcoming, generated_at=snapshot.generated_at)
+    for event, component in zip(upcoming, calendar.subcomponents, strict=True):
         data = event.model_dump(mode="json")
+        data["organizer_filter"] = organizer_name(event.organizer)
+        # Serialize once with the same standards-compliant library as CLI export.
+        # The offline browser selects these VEVENTs without reimplementing escaping/folding.
+        data["calendar_event"] = component.to_ical().decode("utf-8")
         data["day_label"] = event.day_label
         venue = match_venue(event.track_canonical, event.track_config)
         data["travel"] = venue.model_dump(mode="json") if venue else None
@@ -27,6 +35,10 @@ def write_dashboard(
         "today": today.isoformat(),
         "generated_at": snapshot.generated_at.isoformat(),
         "review_count": len(snapshot.reviews),
+        "calendar_header": build_calendar([], generated_at=snapshot.generated_at)
+        .to_ical()
+        .decode("utf-8")
+        .removesuffix("END:VCALENDAR\r\n"),
     }
     environment = Environment(
         loader=PackageLoader("ca_hpde_tracker", "templates"),

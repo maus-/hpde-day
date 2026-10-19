@@ -8,7 +8,7 @@ from ..cache import atomic_write
 from ..models import Event
 
 
-def write_calendar(events: Sequence[Event], path: Path, *, generated_at: datetime) -> None:
+def build_calendar(events: Sequence[Event], *, generated_at: datetime) -> Calendar:
     calendar = Calendar()
     calendar.add("prodid", "-//ca-hpde-tracker//California HPDE//EN")
     calendar.add("version", "2.0")
@@ -47,4 +47,8 @@ def write_calendar(events: Sequence[Event], path: Path, *, generated_at: datetim
         if event.registration_url or event.details_url:
             item.add("url", event.registration_url or event.details_url)
         calendar.add_component(item)
-    atomic_write(path, calendar.to_ical())
+    return calendar
+
+
+def write_calendar(events: Sequence[Event], path: Path, *, generated_at: datetime) -> None:
+    atomic_write(path, build_calendar(events, generated_at=generated_at).to_ical())

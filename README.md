@@ -14,7 +14,7 @@ uv run python main.py --region socal --novice --export-ics
 
 Outputs in the current directory:
 
-- **schedule.html** — open directly in a browser; no server, CDN, build step, or internet required for filtering. Contains the full upcoming dataset, with CLI filters selected initially. Reset filters to see other events.
+- **schedule.html** — open directly in a browser; no server, CDN, build step, or internet required for filtering or calendar downloads. Contains the full upcoming dataset, with CLI filters selected initially. Reset filters to see other events.
 - **hpde_california.ics** — generated with `--export-ics`, reflecting the CLI selection.
 - **review.json** — source status, extraction problems, and unresolved evidence/conflicts.
 
@@ -28,6 +28,14 @@ uv run python main.py --output-dir output --cache-dir .cache/tracker
 ```
 
 `--refresh` revalidates public documents; unchanged content still reuses model extraction. `--offline` reads the retained normalized schedule without HTTP or OpenAI calls; it cannot create a schedule before the first collection. These flags are mutually exclusive. `--help` lists every option.
+
+### Filter and download in the browser
+
+Open **Organizers** to select one or more groups, then combine that selection with region, tracks, instruction, PCA/POC, sound, days, and search. Speed SF is grouped as **SpeedSF**, and SDC as **SoCal Drivers Club**. The organizer list reflects events in this schedule; the existing PCA/POC toggle covers both club types.
+
+Click **Download filtered calendar (.ics)** to download `hpde_california.ics` containing exactly the matching table rows, in their displayed order. The button shows the export count and is disabled when nothing matches. Calendar entries use the same serializer as the CLI, including stable UIDs, escaped text, and correct multi-day end dates. **Reset filters** clears organizer selections too.
+
+Browser exports contain visible upcoming, non-canceled events. The CLI export can also include known cancellation notices. Neither filtered export automatically deletes events previously imported into Google Calendar.
 
 ## OpenAI extraction
 

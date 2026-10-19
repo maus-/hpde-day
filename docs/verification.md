@@ -59,3 +59,13 @@ Final results:
 - Prior repository, metadata, club discovery, and browser constraints remain as documented; their limitations were not silently relaxed during review.
 - Live coverage claims apply only to observed public sources, not exhaustive discovery. Publishers may omit or restrict events.
 - This is a new repository with no base branch or remote, so there is no existing integration target. Work remains committed locally on `feat/initial-tracker`; publishing requires a later explicit choice.
+
+## Browser calendar export and organizer-filter update
+
+- Added organizer multi-selection with canonical SpeedSF / SDC aliases and an offline calendar download for the current table selection.
+- **85 tests passed**, with Ruff formatting/lint and mypy clean; source distribution and wheel rebuilt.
+- The offline browser download is tested byte-for-byte against the CLI serializer for the same events, including Unicode, escaped calendar-like text, stable IDs, and a multi-day event crossing New Year.
+- Empty selections disable the download, Reset clears organizer selections, and browser/Python organizer filters agree with the other filter combinations.
+- Regenerated `schedule.html` from the retained data without scraping. A real-data offline browser check selected SoCal Drivers Club: **8 visible rows and 8 downloaded calendar entries**, with matching UID sets; Reset restored all 89 listings. Desktop and 360px mobile layouts were checked.
+- Organizer choices reflect the current dataset. Existing public-source coverage limitations for PCA/POC are unchanged.
+- Independent review found no significant issues and independently reran the 85-test suite, Ruff, and mypy successfully.
