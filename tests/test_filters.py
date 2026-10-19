@@ -1,0 +1,45 @@
+from datetime import date
+
+
+def test_default_and_instruction_only(event_factory):
+    from ca_hpde_tracker.filters import FilterSpec, select_events
+
+    events = [event_factory(instruction_available=x) for x in [True, False, None]]
+    assert len(select_events(events, FilterSpec(), today=date(2026, 10, 19))) == 3
+    assert len(select_events(events, FilterSpec(novice_only=True), today=date(2026, 10, 19))) == 1
+
+
+def test_sound_and_mixed_weekend(event_factory):
+    from ca_hpde_tracker.filters import FilterSpec, select_events
+
+    events = [
+        event_factory(sound_limit_db=db, start_date=date(2026, 11, 6))
+        for db in [90, 92, 103, 105, None]
+    ]
+    assert (
+        len(select_events(events, FilterSpec(hide_strict_sound=True), today=date(2026, 11, 7))) == 3
+    )
+    for day in ["weekend", "weekday"]:
+        assert len(select_events(events, FilterSpec(days=day), today=date(2026, 11, 7))) == 5
+    assert not select_events(events, FilterSpec(), today=date(2026, 11, 9))
+
+
+def test_track_region_search_and_cancellation(event_factory):
+    from ca_hpde_tracker.filters import FilterSpec, select_events
+
+    e = event_factory(cancelled=True)
+    assert select_events([e], FilterSpec(), today=date(2026, 10, 19)) == []
+    assert (
+        len(
+            select_events(
+                [e],
+                FilterSpec(tracks=["thunderhill-east"], search="HOOKED"),
+                today=date(2026, 10, 19),
+                include_cancelled=True,
+            )
+        )
+        == 1
+    )
+    assert not select_events(
+        [e], FilterSpec(region="socal"), today=date(2026, 10, 19), include_cancelled=True
+    )

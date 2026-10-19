@@ -1,0 +1,50 @@
+from collections.abc import Sequence
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+from icalendar import Calendar, Event as CalendarEvent
+
+from ..cache import atomic_write
+from ..models import Event
+
+
+def write_calendar(events: Sequence[Event], path: Path, *, generated_at: datetime) -> None:
+    calendar = Calendar()
+    calendar.add("prodid", "-//ca-hpde-tracker//California HPDE//EN")
+    calendar.add("version", "2.0")
+    calendar.add("x-wr-calname", "California HPDE & Track Days")
+    for event in events:
+        item = CalendarEvent()
+        item.add("uid", event.event_id + "@ca-hpde-tracker.local")
+        item.add("dtstamp", generated_at.astimezone(UTC))
+        item.add("last-modified", event.observed_at.astimezone(UTC))
+        item.add("dtstart", event.start_date)
+        item.add("dtend", event.end_date + timedelta(days=1))
+        item.add("summary", f"{event.organizer} · {event.track_canonical}")
+        item.add("location", f"{event.track_canonical} {event.track_config or ''}".strip())
+        item.add("status", "CANCELLED" if event.cancelled else "CONFIRMED")
+        instruction = (
+            "Available"
+            if event.instruction_available is True
+            else "Not offered"
+            if event.instruction_available is False
+            else "Unknown"
+        )
+        notes = [
+            event.title,
+            f"Instruction: {instruction} — {event.novice_details}",
+            f"Group availability: {event.group_availability or 'Unknown; confirm before booking'}",
+            f"Sound: {str(event.sound_limit_db) + ' dB' if event.sound_limit_db is not None else 'Unknown'}",
+            f"Price: {'$' + str(event.price_usd) if event.price_usd is not None else 'Unknown'}; {event.price_notes}",
+            f"Registration: {event.registration_status}",
+            f"{'Stale' if event.stale else 'Observed'}: {event.observed_at.isoformat()}",
+            "Unconfirmed in current source listings" if event.unconfirmed else "",
+            event.notes,
+            *event.conflicts,
+            event.registration_url or event.details_url or "",
+        ]
+        item.add("description", "\n".join(n for n in notes if n))
+        if event.registration_url or event.details_url:
+            item.add("url", event.registration_url or event.details_url)
+        calendar.add_component(item)
+    atomic_write(path, calendar.to_ical())
