@@ -1,5 +1,4 @@
 import sqlite3
-import fcntl
 from collections.abc import Sequence
 from contextlib import contextmanager
 from pathlib import Path
@@ -7,28 +6,15 @@ from pathlib import Path
 from .models import Event, ReviewItem, RulesReport, SourceHealth, utcnow
 from .reconcile import reconcile
 from .rules import event_fingerprint
+from .storage import Database
+from .facts.models import ResolvedEventFacts, ResolvedFact
 from .sources.base import SourceResult
 
 
 class Repository:
     def __init__(self, path: Path):
-        path.parent.mkdir(parents=True, exist_ok=True)
         self.path = path
-        with (path.parent / "schema.lock").open("a") as lock:
-            fcntl.flock(lock, fcntl.LOCK_EX)
-            with self.connect() as db:
-                version = db.execute("PRAGMA user_version").fetchone()[0]
-                if version > 2:
-                    raise RuntimeError("Database was created by a newer tracker version")
-                db.executescript("""
-                PRAGMA journal_mode=WAL;
-                CREATE TABLE IF NOT EXISTS observations (key TEXT PRIMARY KEY, source TEXT, active INTEGER, payload TEXT);
-                CREATE TABLE IF NOT EXISTS events (id TEXT PRIMARY KEY, payload TEXT);
-                CREATE TABLE IF NOT EXISTS health (source TEXT PRIMARY KEY, payload TEXT);
-                CREATE TABLE IF NOT EXISTS reviews (source TEXT, payload TEXT, UNIQUE(source,payload));
-                CREATE TABLE IF NOT EXISTS rule_reports (event_id TEXT PRIMARY KEY, payload TEXT);
-                PRAGMA user_version=2;
-            """)
+        self.database = Database(path)
 
     @contextmanager
     def connect(self):
@@ -138,7 +124,21 @@ class Repository:
                 row[0]: RulesReport.model_validate_json(row[1])
                 for row in db.execute("SELECT event_id,payload FROM rule_reports")
             }
+            facts = {
+                r[0]: ResolvedEventFacts.model_validate_json(r[1])
+                for r in db.execute("SELECT event_id,payload FROM resolved_facts")
+            }
         for event in events:
+            event.facts = facts.get(
+                event.event_id,
+                ResolvedEventFacts(fields={"price": ResolvedFact(reason="legacy_price_pending")}),
+            )
+            price = event.facts.fields.get("price")
+            event.price_usd = (
+                price.value.get("amount")
+                if price and price.state == "published" and isinstance(price.value, dict)
+                else None
+            )
             report = reports.get(event.event_id)
             if report and report.event_fingerprint == event_fingerprint(event):
                 event.rules = report

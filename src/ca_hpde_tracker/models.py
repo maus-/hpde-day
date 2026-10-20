@@ -8,6 +8,7 @@ from uuid import uuid4
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from .urls import validate_public_url
+from .facts.models import ResolvedEventFacts
 
 Region = Literal["SoCal", "NorCal"]
 Status = Literal["Open", "Waitlist", "Sold Out", "Upcoming", "Unknown"]
@@ -125,6 +126,7 @@ class RulesReport(Model):
 
 
 class Event(EventFacts):
+    facts: ResolvedEventFacts = Field(default_factory=ResolvedEventFacts)
     rules: RulesReport = Field(default_factory=RulesReport)
     event_id: str = Field(default_factory=lambda: str(uuid4()))
     start_date: date
