@@ -1,5 +1,3 @@
-
-
 def test_policy_needs_offered_groups_and_binding_proof(event_factory):
     from ca_hpde_tracker.policies.models import PolicyVersion, PolicyBinding
     from ca_hpde_tracker.policies.service import inherit_groups

@@ -19,6 +19,7 @@ from .outputs.html import write_dashboard
 from .outputs.terminal import render_terminal
 from .pipeline import collect_schedule
 from .sources.registry import build_sources
+from .jobs.runner import enrichment_status
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -69,7 +70,40 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--sources", help="Comma-separated source IDs; see README")
     parser.add_argument("--output-dir", type=Path)
     parser.add_argument("--cache-dir", type=Path)
+    parser.add_argument(
+        "--enrich-only",
+        action="store_true",
+        help="Resume retained event enrichment without schedule discovery",
+    )
+    parser.add_argument(
+        "--enrichment-status",
+        action="store_true",
+        help="Read queue/coverage without network requests or output writes",
+    )
+    parser.add_argument(
+        "--retry-enrichment",
+        action="store_true",
+        help="Reschedule held/retry work within the configured budget",
+    )
     args = parser.parse_args(argv)
+    if args.retry_enrichment and (args.offline or args.enrichment_status):
+        parser.error("Retry requires online enrichment")
+    if args.enrichment_status and (
+        args.refresh
+        or args.enrich_only
+        or args.export_ics
+        or args.open
+        or args.region != "all"
+        or args.track
+        or args.point_by != "all"
+        or args.passing_zones != "all"
+        or args.requirement != "all"
+        or args.porsche
+        or args.hide_strict_sound
+        or args.days != "all"
+        or args.search
+    ):
+        parser.error("Status mode cannot be combined with collection or selection flags")
     console = Console()
     errors = Console(stderr=True)
     try:
@@ -82,6 +116,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.sources is not None:
             changes["sources"] = [s.strip() for s in args.sources.split(",")]
         settings = Settings.model_validate({**settings.model_dump(), **changes})
+        if args.enrichment_status:
+            console.print_json(
+                data=enrichment_status(
+                    settings.cache_dir / "events.sqlite3", today=california_today()
+                )
+            )
+            return 0
         build_sources(settings)  # fail early for a misspelled source ID
         filters = FilterSpec(
             region=args.region,
@@ -103,7 +144,14 @@ def main(argv: Sequence[str] | None = None) -> int:
             for directory in sorted(lock_dirs):
                 stack.enter_context(refresh_lock(directory))
             snapshot = asyncio.run(
-                collect_schedule(settings, refresh=args.refresh, offline=args.offline, today=today)
+                collect_schedule(
+                    settings,
+                    refresh=args.refresh,
+                    offline=args.offline,
+                    today=today,
+                    enrich_only=args.enrich_only,
+                    retry_enrichment=args.retry_enrichment,
+                )
             )
             selected = select_events(snapshot.events, filters, today=today)
             render_terminal(selected, snapshot.health, console=console)
@@ -131,6 +179,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     "sources": [h.model_dump(mode="json") for h in snapshot.health],
                     "review_items": [r.model_dump(mode="json") for r in snapshot.reviews],
                     "ai_usage": snapshot.ai_usage,
+                    "coverage": snapshot.coverage,
                     "rule_warnings": [
                         {"event_id": e.event_id, "title": e.title, "warnings": e.rules.warnings}
                         for e in snapshot.events

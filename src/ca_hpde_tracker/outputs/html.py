@@ -11,6 +11,7 @@ from ..normalize import organizer_name
 from ..venues import match_venue
 from ..rules import group_brief, rules_brief
 from .calendar import build_calendar
+from ..projection import project_event
 
 
 def write_dashboard(
@@ -29,6 +30,8 @@ def write_dashboard(
         venue = match_venue(event.track_canonical, event.track_config)
         data["venue_info"] = venue.model_dump(mode="json") if venue else None
         data["rules_brief"] = rules_brief(event.rules)
+        data["view"] = project_event(event, event.facts, today=today)
+        data["price_usd"] = data["view"]["price_sort"]
         for group_data, group in zip(data["rules"]["groups"], event.rules.groups, strict=True):
             group_data["brief"] = group_brief(group)
         events.append(data)
@@ -40,6 +43,7 @@ def write_dashboard(
         "generated_at": snapshot.generated_at.isoformat(),
         "review_count": len(snapshot.reviews),
         "ai_usage": snapshot.ai_usage,
+        "coverage": snapshot.coverage,
         "calendar_header": build_calendar([], generated_at=snapshot.generated_at)
         .to_ical()
         .decode("utf-8")
@@ -50,5 +54,8 @@ def write_dashboard(
         autoescape=select_autoescape(default=True),
     )
     script = files("ca_hpde_tracker").joinpath("templates/filters.js").read_text()
-    html = environment.get_template("schedule.html.j2").render(data=payload, filters_script=script)
+    schedule_script = files("ca_hpde_tracker").joinpath("templates/schedule.js").read_text()
+    html = environment.get_template("schedule.html.j2").render(
+        data=payload, filters_script=script, schedule_script=schedule_script
+    )
     atomic_write(path, html.encode())

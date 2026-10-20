@@ -8,6 +8,7 @@ from icalendar import Calendar, Event as CalendarEvent
 from ..cache import atomic_write
 from ..models import Event
 from ..rules import rules_brief
+from ..projection import project_event
 
 
 def build_calendar(events: Sequence[Event], *, generated_at: datetime) -> Calendar:
@@ -16,6 +17,7 @@ def build_calendar(events: Sequence[Event], *, generated_at: datetime) -> Calend
     calendar.add("version", "2.0")
     calendar.add("x-wr-calname", "California HPDE & Track Days")
     for event in events:
+        view = project_event(event, event.facts, today=generated_at.date())
         item = CalendarEvent()
         item.add("uid", event.event_id + "@ca-hpde-tracker.local")
         item.add("dtstamp", generated_at.astimezone(UTC))
@@ -30,7 +32,7 @@ def build_calendar(events: Sequence[Event], *, generated_at: datetime) -> Calend
             rules_brief(event.rules),
             f"Group availability: {event.group_availability or 'Unknown; confirm before booking'}",
             f"Sound: {str(event.sound_limit_db) + ' dB' if event.sound_limit_db is not None else 'Unknown'}",
-            f"Price: {'$' + str(event.price_usd) if event.price_usd is not None else 'Unknown'}; {event.price_notes}",
+            f"Price: {view['price_display'] if view['price_display'] != '—' else 'Not published'}; {event.price_notes}",
             f"Registration: {event.registration_status}",
             f"{'Stale source; last checked' if event.stale else 'Source checked'}: {event.observed_at.astimezone(ZoneInfo('America/Los_Angeles')):%b %d, %Y %I:%M %p} Pacific",
             "Unconfirmed in current source listings" if event.unconfirmed else "",

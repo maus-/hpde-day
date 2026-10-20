@@ -192,6 +192,7 @@ class Extractor:
                     )
                     continue
                 updates: dict[str, Any] = {
+                    "money_observations": [],
                     "source_id": context.source_id,
                     "observed_at": doc.fetched_at,
                     "evidence": valid,

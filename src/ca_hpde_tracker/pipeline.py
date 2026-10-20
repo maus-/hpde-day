@@ -4,7 +4,8 @@ from dataclasses import asdict
 from .cache import Cache
 from .config import Settings
 from .extraction.openai import Extractor
-from .enrichment import enrich_events, invalidate_changed_rules
+from .enrichment import invalidate_changed_rules
+from .jobs.runner import enrich_retained, enrichment_status, policy_config
 from .fetch import Fetcher
 from .models import Event, ReviewItem, ScheduleSnapshot, utcnow
 from .normalize import normalize
@@ -14,7 +15,13 @@ from .sources.registry import build_sources
 
 
 async def collect_schedule(
-    settings: Settings, *, refresh: bool, offline: bool, today: date
+    settings: Settings,
+    *,
+    refresh: bool,
+    offline: bool,
+    today: date,
+    enrich_only: bool = False,
+    retry_enrichment: bool = False,
 ) -> ScheduleSnapshot:
     repository = Repository(settings.cache_dir / "events.sqlite3")
     cache = Cache(settings.cache_dir)
@@ -23,7 +30,7 @@ async def collect_schedule(
         extractor = Extractor(settings, cache)
         try:
             # Sequential sources keep shared registration hosts polite and avoid duplicate bursts.
-            for source in build_sources(settings):
+            for source in [] if enrich_only else build_sources(settings):
                 try:
                     async with Fetcher(settings, cache, source.allowed_hosts) as fetcher:
                         result = await source.collect(
@@ -44,7 +51,15 @@ async def collect_schedule(
                         reviews.append(item)
                 # Candidate review and detail gaps do not invalidate a fully traversed listing.
                 repository.apply_source(result, events, reviews)
-            await enrich_events(repository, extractor, settings, today=today, refresh=refresh)
+            if settings.enrichment_max_events:
+                await enrich_retained(
+                    repository,
+                    extractor,
+                    settings,
+                    today=today,
+                    refresh=refresh,
+                    retry=retry_enrichment,
+                )
             ai_usage = asdict(extractor.budget)
         finally:
             await extractor.close()
@@ -57,7 +72,27 @@ async def collect_schedule(
         ):
             source_health.stale = True
     for event in events:
-        invalidate_changed_rules(event, cache, settings)
+        if event.rules.schema_version != "queue-1":
+            invalidate_changed_rules(event, cache, settings)
+        else:
+            if event.rules.policy_key != policy_config(settings):
+                from .models import RulesReport
+
+                event.rules = RulesReport()
+            for url, hash_ in event.rules.documents.items():
+                document = cache.get_document(url)
+                if document and document.digest != hash_:
+                    from .models import RulesReport
+
+                    event.rules = RulesReport()
+                    for field, fact in event.facts.fields.items():
+                        if any(e.url == url for e in fact.provenance):
+                            from .facts.models import ResolvedFact
+
+                            event.facts.fields[field] = ResolvedFact(reason="source_changed")
+                            if field == "price":
+                                event.price_usd = None
+                    break
         if (now - event.observed_at).total_seconds() >= settings.cache_ttl:
             event.stale = True
     usable = any(e.end_date >= today for e in events) or any(h.state == "verified" for h in health)
@@ -67,4 +102,5 @@ async def collect_schedule(
         reviews=repository.list_reviews(),
         usable=usable,
         ai_usage=ai_usage,
+        coverage=enrichment_status(settings.cache_dir / "events.sqlite3", today=today),
     )

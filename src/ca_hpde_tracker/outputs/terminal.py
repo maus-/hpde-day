@@ -6,6 +6,7 @@ from rich.text import Text
 
 from ..models import Event, SourceHealth
 from ..rules import rules_brief
+from ..projection import project_event
 
 
 def render_terminal(
@@ -22,6 +23,7 @@ def render_terminal(
     ):
         table.add_column(column)
     for event in events:
+        view = project_event(event, event.facts, today=event.start_date)
         dates = f"{event.start_date:%Y-%m-%d}" + (
             f" → {event.end_date:%m-%d}" if event.end_date != event.start_date else ""
         )
@@ -44,9 +46,7 @@ def render_terminal(
                 rules_brief(event.rules),
                 style="cyan" if event.rules.groups else "dim",
             ),
-            Text(
-                f"{event.sound_limit_db if event.sound_limit_db is not None else 'Unknown'} dB\n{'$' + str(event.price_usd) if event.price_usd is not None else 'Price unknown'}"
-            ),
+            Text(f"{view['sound_display']}\n{view['price_display']}"),
             status,
         )
     console.print(table)

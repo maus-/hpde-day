@@ -15,6 +15,7 @@ from .decisions import DecisionsVerifier
 from .documents import prepare_document
 from .openai import Extractor
 from .schemas import ExtractionContext, PreparedDocument
+from ..facts.requirements import parse_track_day_threshold
 
 RULES_VERSION = "6"
 RULES_INSTRUCTIONS = """Extract published passing rules and driver entry requirements for the TARGET EVENT.
@@ -147,11 +148,13 @@ def validate_group(
             e.quote and " ".join(requirement.text.split()) in " ".join(e.quote.split())
             for e in proof
         ) or any(is_visual(e) for e in proof):
-            if requirement.minimum_track_days is not None and not re.search(
-                rf"\b{requirement.minimum_track_days}\b", requirement.text
-            ):
-                warnings.append(f"{group.name}: unsupported track-day threshold omitted")
-                continue
+            if requirement.minimum_track_days is not None:
+                parsed = parse_track_day_threshold(requirement.text)
+                if not re.search(rf"\b{requirement.minimum_track_days}\b", requirement.text) and (
+                    parsed is None or parsed.value != requirement.minimum_track_days
+                ):
+                    warnings.append(f"{group.name}: unsupported track-day threshold omitted")
+                    continue
             requirements.append(requirement)
         else:
             warnings.append(f"{group.name}: requirement without matching quote omitted")

@@ -8,6 +8,8 @@ from ..extraction.schemas import ExtractionResult
 from ..fetch import FetchDocument
 from .base import Source, make_candidate, rejected
 from ..models import Evidence
+from ..facts.prices import MoneyObservation
+from ..facts.models import FactEvidence
 
 
 class SpeedVentures(Source):
@@ -49,10 +51,21 @@ class SpeedVentures(Source):
                     if amount:
                         event.price_usd = Decimal(amount[1])
                         event.evidence.append(
-                            Evidence(
-                                field="price_usd",
-                                source_url=doc.url,
-                                quote="Driver entry price: " + quoted,
+                            Evidence(field="price_usd", source_url=doc.url, quote=quoted)
+                        )
+                        event.money_observations.append(
+                            MoneyObservation(
+                                amount=event.price_usd,
+                                category="driver_entry",
+                                accepted=True,
+                                evidence=[
+                                    FactEvidence(
+                                        url=doc.url,
+                                        quote=quoted,
+                                        content_hash=doc.digest,
+                                        fetched_at=doc.fetched_at,
+                                    )
+                                ],
                             )
                         )
                     if event.track_config:
@@ -95,10 +108,21 @@ class SpeedVentures(Source):
                 if amount:
                     event.price_usd = Decimal(amount[1])
                     event.evidence.append(
-                        Evidence(
-                            field="price_usd",
-                            source_url=doc.url,
-                            quote="Driver entry price: " + amount[0],
+                        Evidence(field="price_usd", source_url=doc.url, quote=amount[0])
+                    )
+                    event.money_observations.append(
+                        MoneyObservation(
+                            amount=event.price_usd,
+                            category="driver_entry",
+                            accepted=True,
+                            evidence=[
+                                FactEvidence(
+                                    url=doc.url,
+                                    quote=amount[0],
+                                    content_hash=doc.digest,
+                                    fetched_at=doc.fetched_at,
+                                )
+                            ],
                         )
                     )
                 icon = card.select_one("img[alt]")

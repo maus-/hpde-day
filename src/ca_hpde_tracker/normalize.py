@@ -5,7 +5,8 @@ from datetime import date
 from .models import CandidateEvent, Event, ReviewItem
 from .sources.base import parse_dates
 from .venues import match_venue
-from .facts.prices import supported_price
+from .facts.prices import supported_price, project_entry_price
+from .facts.models import ResolvedEventFacts, ResolvedFact
 
 
 def organizer_name(value: str) -> str:
@@ -70,13 +71,19 @@ def normalize(candidate: CandidateEvent, *, today: date) -> Event | ReviewItem:
         data["track_config"] = config
         if candidate.price_usd is not None:
             text = " ".join(e.quote or "" for e in candidate.evidence if e.field == "price_usd")
-            price = supported_price(
-                candidate.price_usd,
-                text,
-                candidate.details_url or candidate.registration_url or "https://example.com/",
+            price = (
+                project_entry_price(candidate.money_observations)
+                if candidate.money_observations
+                else supported_price(
+                    candidate.price_usd,
+                    text,
+                    candidate.details_url or candidate.registration_url or "https://example.com/",
+                )
             )
             data["price_usd"] = price.amount
             data["price_notes"] = price.basis if price.amount is not None else ""
+        else:
+            price = project_entry_price(candidate.money_observations)
         identity = (
             candidate.source_event_id
             or candidate.registration_url
@@ -86,6 +93,22 @@ def normalize(candidate: CandidateEvent, *, today: date) -> Event | ReviewItem:
         key = candidate.source_id + ":" + hashlib.sha256(identity.encode()).hexdigest()[:24]
         return Event(
             **data,
+            facts=ResolvedEventFacts(
+                fields={
+                    "price": ResolvedFact(
+                        state="published",
+                        value={
+                            "amount": str(price.amount),
+                            "basis": price.basis,
+                            "conditions": price.conditions,
+                        },
+                        provenance=[e for m in price.offers for e in m.evidence],
+                        checked_at=candidate.observed_at,
+                    )
+                }
+                if price.amount is not None
+                else {"price": ResolvedFact(reason="needs_semantic_check")}
+            ),
             start_date=date.fromisoformat(start),
             end_date=date.fromisoformat(end),
             track_canonical=venue.track_canonical,

@@ -4,6 +4,7 @@ import pytest
 from playwright.sync_api import sync_playwright
 
 from ca_hpde_tracker.filters import FilterSpec, select_events
+from ca_hpde_tracker.facts.models import ResolvedEventFacts, ResolvedFact
 from ca_hpde_tracker.models import DrivingGroup, DriverRequirement, RulesReport, ScheduleSnapshot
 
 
@@ -25,6 +26,13 @@ def test_dashboard_offline_filters_safe_content_mobile(tmp_path, event_factory, 
                 status="verified", groups=[DrivingGroup(name="Green", point_by="required")]
             ),
             price_usd=300,
+            facts=ResolvedEventFacts(
+                fields={
+                    "price": ResolvedFact(
+                        state="published", value={"amount": "300", "basis": "day"}
+                    )
+                }
+            ),
             title="</script><script>window.pwned=true</script>",
             group_availability="Novice group sold out",
         ),
@@ -35,6 +43,13 @@ def test_dashboard_offline_filters_safe_content_mobile(tmp_path, event_factory, 
             layout_id="buttonwillow-circuit",
             sound_limit_db=92,
             price_usd=200,
+            facts=ResolvedEventFacts(
+                fields={
+                    "price": ResolvedFact(
+                        state="published", value={"amount": "200", "basis": "day"}
+                    )
+                }
+            ),
         ),
     ]
     path = tmp_path / "schedule.html"

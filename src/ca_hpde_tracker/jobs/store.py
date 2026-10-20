@@ -33,7 +33,7 @@ class JobStore:
             connection.execute("INSERT OR IGNORE INTO job_dependencies VALUES (?,?)", (job.id, dep))
         return job.id
 
-    def claim_next(self, *, now, worker_id, allowed_kinds=None):
+    def claim_next(self, *, now, worker_id, allowed_kinds=None, allowed_owners=None):
         with self.database.transaction() as db:
             rows = db.execute(
                 """SELECT id,payload FROM enrichment_jobs j WHERE
@@ -44,6 +44,15 @@ class JobStore:
             ).fetchall()
             jobs = [JobRecord.model_validate_json(r[1]) for r in rows]
             jobs = [j for j in jobs if allowed_kinds is None or j.kind in allowed_kinds]
+            jobs = [
+                j
+                for j in jobs
+                if allowed_owners is None
+                or j.owner in allowed_owners
+                or any(
+                    j.owner.startswith("policy:" + organizer + ":") for organizer in allowed_owners
+                )
+            ]
             if not jobs:
                 return None
             row = db.execute(

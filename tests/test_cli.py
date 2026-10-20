@@ -97,3 +97,22 @@ def test_bad_arguments():
     with pytest.raises(SystemExit) as error:
         main(["--offline", "--refresh"])
     assert error.value.code == 2
+
+
+def test_status_mode_is_readonly_and_does_not_create_output(tmp_path, monkeypatch):
+    from ca_hpde_tracker.cli import main
+
+    path = tmp_path / "cache"
+    assert main(["--enrichment-status", "--cache-dir", str(path)]) == 0
+    assert not path.exists()
+    with pytest.raises(SystemExit) as error:
+        main(["--enrichment-status", "--export-ics"])
+    assert error.value.code == 2
+
+
+def test_retry_offline_rejected():
+    from ca_hpde_tracker.cli import main
+
+    with pytest.raises(SystemExit) as error:
+        main(["--retry-enrichment", "--offline"])
+    assert error.value.code == 2

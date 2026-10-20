@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 from .urls import validate_public_url
 from .facts.models import ResolvedEventFacts
+from .facts.prices import MoneyObservation
 
 Region = Literal["SoCal", "NorCal"]
 Status = Literal["Open", "Waitlist", "Sold Out", "Upcoming", "Unknown"]
@@ -36,6 +37,7 @@ class Evidence(Model):
 
 
 class EventFacts(Model):
+    money_observations: list[MoneyObservation] = Field(default_factory=list)
     title: str
     organizer: str
     track_config: str | None = None
@@ -105,7 +107,7 @@ class DrivingGroup(Model):
     scope: Literal["event", "group"] = "group"
     point_by: PointBy = "unknown"
     passing_zones: PassingZones = "unknown"
-    requirements: list[DriverRequirement] = Field(default_factory=list)
+    requirements: list[DriverRequirement] = Field(default_factory=list, max_length=14)
     coaching: str = ""
     availability: str = ""
     applies_on: list[date] = Field(default_factory=list)
@@ -176,6 +178,7 @@ class SourceHealth(Model):
 
 
 class ScheduleSnapshot(Model):
+    coverage: dict[str, Any] = Field(default_factory=dict)
     events: list[Event] = Field(default_factory=list)
     health: list[SourceHealth] = Field(default_factory=list)
     reviews: list[ReviewItem] = Field(default_factory=list)

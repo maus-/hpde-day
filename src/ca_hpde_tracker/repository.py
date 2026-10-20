@@ -1,4 +1,5 @@
 import sqlite3
+from decimal import Decimal
 from collections.abc import Sequence
 from contextlib import contextmanager
 from pathlib import Path
@@ -131,14 +132,29 @@ class Repository:
         for event in events:
             event.facts = facts.get(
                 event.event_id,
-                ResolvedEventFacts(fields={"price": ResolvedFact(reason="legacy_price_pending")}),
+                event.facts
+                if event.facts.fields
+                else ResolvedEventFacts(
+                    fields={"price": ResolvedFact(reason="legacy_price_pending")}
+                ),
             )
+            if event.facts.context and event.facts.context != event_fingerprint(event):
+                event.facts = ResolvedEventFacts(
+                    fields={"price": ResolvedFact(reason="event_context_changed")}
+                )
             price = event.facts.fields.get("price")
             event.price_usd = (
-                price.value.get("amount")
+                Decimal(str(price.value.get("amount")))
                 if price and price.state == "published" and isinstance(price.value, dict)
                 else None
             )
+            for field, attribute in [
+                ("sound", "sound_limit_db"),
+                ("registration", "registration_status"),
+            ]:
+                resolved = event.facts.fields.get(field)
+                if resolved and resolved.state == "published":
+                    setattr(event, attribute, resolved.value)
             report = reports.get(event.event_id)
             if report and report.event_fingerprint == event_fingerprint(event):
                 event.rules = report
