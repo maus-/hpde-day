@@ -50,9 +50,29 @@ def same_event(a: Event, b: Event) -> bool:
 
 
 def reconcile(existing: Sequence[Event], incoming: Sequence[Event]) -> ReconciliationResult:
+    def established(event):
+        return {
+            e.event_id for e in existing if set(e.observation_keys) & set(event.observation_keys)
+        }
+
     groups: list[list[Event]] = []
     for event in incoming:
-        group = next((g for g in groups if any(same_event(e, event) for e in g)), None)
+        group = next(
+            (
+                g
+                for g in groups
+                if any(
+                    same_event(e, event)
+                    and not (
+                        established(e)
+                        and established(event)
+                        and established(e).isdisjoint(established(event))
+                    )
+                    for e in g
+                )
+            ),
+            None,
+        )
         if group is None:
             groups.append([event])
         else:

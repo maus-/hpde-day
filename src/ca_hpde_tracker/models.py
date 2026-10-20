@@ -96,6 +96,8 @@ class DriverRequirement(Model):
     kind: RequirementKind
     text: str = Field(min_length=1, max_length=600)
     minimum_track_days: int | None = Field(default=None, ge=0)
+    comparator: str = "gte"
+    condition: str = ""
 
 
 class DrivingGroup(Model):

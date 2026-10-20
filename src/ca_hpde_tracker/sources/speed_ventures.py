@@ -1,10 +1,13 @@
 from urllib.parse import parse_qs, urljoin, urlsplit
+import re
+from decimal import Decimal
 
 from bs4 import BeautifulSoup
 
 from ..extraction.schemas import ExtractionResult
 from ..fetch import FetchDocument
 from .base import Source, make_candidate, rejected
+from ..models import Evidence
 
 
 class SpeedVentures(Source):
@@ -41,9 +44,18 @@ class SpeedVentures(Source):
                         event_id=parse_qs(urlsplit(doc.url).query).get("id", [None])[0],
                     )
                     event.track_config = fields.get("configuration")
+                    quoted = fields.get("price", "")
+                    amount = re.search(r"\$(\d+(?:\.\d{2})?)", quoted)
+                    if amount:
+                        event.price_usd = Decimal(amount[1])
+                        event.evidence.append(
+                            Evidence(
+                                field="price_usd",
+                                source_url=doc.url,
+                                quote="Driver entry price: " + quoted,
+                            )
+                        )
                     if event.track_config:
-                        from ..models import Evidence
-
                         event.evidence.append(
                             Evidence(
                                 field="track_config", source_url=doc.url, quote=event.track_config
@@ -79,6 +91,16 @@ class SpeedVentures(Source):
                     event_id=parse_qs(urlsplit(url).query).get("id", [None])[0],
                 )
                 # Venue icon explicitly distinguishes the Big Track despite the generic heading.
+                amount = re.search(r"\$(\d+(?:\.\d{2})?)", text)
+                if amount:
+                    event.price_usd = Decimal(amount[1])
+                    event.evidence.append(
+                        Evidence(
+                            field="price_usd",
+                            source_url=doc.url,
+                            quote="Driver entry price: " + amount[0],
+                        )
+                    )
                 icon = card.select_one("img[alt]")
                 if icon and "Big Track" in str(icon.get("alt")):
                     event.venue = "Big Willow"

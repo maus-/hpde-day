@@ -5,6 +5,7 @@ from datetime import date
 from .models import CandidateEvent, Event, ReviewItem
 from .sources.base import parse_dates
 from .venues import match_venue
+from .facts.prices import supported_price
 
 
 def organizer_name(value: str) -> str:
@@ -67,6 +68,15 @@ def normalize(candidate: CandidateEvent, *, today: date) -> Event | ReviewItem:
         organizer = organizer_name(candidate.organizer)
         data["organizer"] = organizer
         data["track_config"] = config
+        if candidate.price_usd is not None:
+            text = " ".join(e.quote or "" for e in candidate.evidence if e.field == "price_usd")
+            price = supported_price(
+                candidate.price_usd,
+                text,
+                candidate.details_url or candidate.registration_url or "https://example.com/",
+            )
+            data["price_usd"] = price.amount
+            data["price_notes"] = price.basis if price.amount is not None else ""
         identity = (
             candidate.source_event_id
             or candidate.registration_url

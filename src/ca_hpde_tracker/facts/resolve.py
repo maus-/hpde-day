@@ -10,7 +10,7 @@ def resolve_fact(
     observations: Sequence[FactObservation], check: FieldCheck, *, now: datetime
 ) -> ResolvedFact:
     accepted = [o for o in observations if o.validation == "accepted" and o.value is not None]
-    common: dict[str,Any] = dict(checked_at=check.checked_at, stale=check.stale)
+    common: dict[str, Any] = dict(checked_at=check.checked_at, stale=check.stale)
     if accepted:
         values = {json.dumps(o.value, sort_keys=True, default=str) for o in accepted}
         evidence = [e for o in accepted for e in o.evidence]

@@ -1,7 +1,6 @@
 import re
 from dataclasses import dataclass
 from datetime import date, datetime
-from decimal import Decimal
 from typing import Any
 from urllib.parse import urljoin, urlsplit
 
@@ -56,12 +55,12 @@ def facts(text: str, start: str, end: str) -> dict[str, Any]:
         result["sound_limit_db"] = int(next(iter(sound)))
     elif len(sound) > 1:
         result["notes"] = "Conflicting sound limits; consult event details."
-    price = re.search(r"\$\s*(\d[\d,]*(?:\.\d{2})?)", text)
-    if price:
-        result["price_usd"] = Decimal(price[1].replace(",", ""))
-        result["price_notes"] = (
-            "Published starting/base price; confirm package and mandatory extras."
-        )
+    from ..facts.prices import extract_money, project_entry_price
+
+    price = project_entry_price(extract_money(text, "https://example.com/"))
+    if price.amount is not None:
+        result["price_usd"] = price.amount
+        result["price_notes"] = price.basis if price.basis != "unknown" else "Basis not stated"
     group = re.search(
         r"(?:novice|beginner|first[- ]time)[^.\n]{0,70}(?:sold out|waitlist)", text, re.I
     )
