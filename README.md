@@ -1,166 +1,119 @@
 # ca-hpde-tracker
 
-A local California HPDE / open-track-day schedule, with a Rich terminal view, a single-file interactive dark dashboard, and ICS export. **All events are shown by default.** Filter by published passing rules and experience requirements, with separate facts for each run group.
+Upcoming California HPDE and open track days in one filterable schedule, with registration fees, direct links, useful event details, and calendar downloads.
 
-The schedule now separates published facts, information absent from checked sources, conflicting information, pending work, and inaccessible sources. A quiet dash in the table is not permission, a zero-dollar price, or proof that registration is closed.
+## Run locally
 
-## Run
+Requires Python 3.12+ and [uv](https://docs.astral.sh/uv/).
 
-Python 3.12+ and [uv](https://docs.astral.sh/uv/) on Linux/macOS:
-
-```bash
-uv run python main.py --region socal --export-ics
-```
-
-`uv run` installs locked dependencies automatically. Also available as `uv run ca-hpde-tracker`. After installation in your virtualenv, `python main.py` works directly.
-
-Outputs in the current directory:
-
-- **schedule.html** — open directly in a browser; no server, CDN, build step, or internet required for filtering or calendar downloads. Contains the full upcoming dataset, with CLI filters selected initially. Reset filters to see other events.
-- **hpde_california.ics** — generated with `--export-ics`, reflecting the CLI selection.
-- **review.json** — source status, extraction problems, and unresolved evidence/conflicts.
+Run the commands below from `/home/maus/ca-hpde-tracker` (the publisher writes that working directory's `public/` folder).
 
 ```bash
-uv run python main.py --open
-uv run python main.py --offline --region norcal --hide-strict-sound
-uv run python main.py --track willow-streets --track buttonwillow-circuit --days weekend
-uv run python main.py --porsche --search orange --export-ics
-uv run python main.py --point-by required --passing-zones straights --export-ics
-uv run python main.py --point-by required --requirement solo_signoff
-uv run python main.py --sources speed_ventures,socal_drivers_club
-uv run python main.py --output-dir output --cache-dir .cache/tracker
-uv run --env-file .env python main.py --enrich-only --export-ics
-uv run python main.py --enrichment-status
-uv run --env-file .env python main.py --retry-enrichment
+uv run --env-file .env python main.py --export-ics
 ```
 
-`--refresh` revalidates public documents; unchanged content still reuses model extraction. `--offline` reads the retained normalized schedule without HTTP or OpenAI calls; it cannot create a schedule before the first collection. These flags are mutually exclusive. `--help` lists every option.
+Open `schedule.html` in a browser. Filtering and downloading a calendar work offline, without a web server. The CLI also prints a chronological Rich table.
 
-### Filter and download in the browser
+```bash
+uv run --env-file .env python main.py --region socal --export-ics
+uv run --env-file .env python main.py --track willow-streets --days weekend
+uv run --env-file .env python main.py --point-by required
+uv run python main.py --offline --export-ics
+```
 
-Use **Filters → Organizers** to select groups, then combine that selection with region, tracks, passing rules, published entry requirements, PCA/POC, sound, days, and search. Secondary filters start collapsed on mobile so events and registration links are visible immediately. Active filter chips can be removed individually. Speed SF is grouped as **SpeedSF**, and SDC as **SoCal Drivers Club**.
+All events are included by default. Filters for passing consent, passing areas, and requirements must match the same offered run group. They are not suitability or safety scores.
 
-**Passing consent and passing areas are separate filters.** A point-by may be required even when passing is allowed anywhere. All rule filters must match the **same run group**; the table names the matching group. Explicit date-specific rules also have to match the selected days. Unverified policies are not treated as permission to pass.
+## OpenAI key
 
-Open **Details** for group differences, conditions, availability, and fee basis. Shared passing rules appear once with their group count; this does not combine those groups' different requirements. **Sources & verification** contains check times, links, and quotes. Rejected proposals and machine fields remain under **Raw extraction (technical)**.
+Create an API key at **https://platform.openai.com/api-keys** and add it to a local `.env`:
 
-Click **Download calendar · N** to download `hpde_california.ics` containing exactly the matching desktop rows or mobile cards, in their displayed order. The button is disabled when nothing matches. Calendar entries use the CLI serializer with stable UIDs, escaped text, and correct multi-day end dates. **Reset filters** clears all selections.
+```bash
+test -f .env || cp .env.example .env
+```
 
-Browser exports contain visible upcoming, non-canceled events. The CLI export can also include known cancellation notices. Neither filtered export automatically deletes events previously imported into Google Calendar.
+Edit the existing `.env` without overwriting your configuration:
 
-## Set up your OpenAI API key
+```dotenv
+OPENAI_API_KEY=your_actual_key_here
+```
 
-1. Create a key at **https://platform.openai.com/api-keys**. Your OpenAI API project needs API billing/credits; a ChatGPT subscription does not supply API credits.
-2. From the project directory, create a local configuration file **only if you do not already have one**:
+Use `uv run --env-file .env …` to load it. A bare `uv run` does not automatically load this file. API billing is separate from a ChatGPT subscription. Never put the real key in this README or public output.
 
-   ```bash
-   test -f .env || cp .env.example .env
-   ```
+## How records are built
 
-3. Open `.env` in your editor and set the first line to your actual key:
+1. Source-specific connectors collect dates, venue/layout, organizer, and registration links.
+2. Clearly labeled fees are parsed directly where the source format supports it.
+3. One cached OpenAI Responses extraction per changed event reads its detail page and relevant linked rules. It returns driver-entry fees/package options, a brief summary, offered groups, and practical details with source quotes.
+4. Source checks reject unrelated passenger/add-on/deposit/discount/MSRP amounts. Missing data stays missing rather than guessed.
+5. The last useful event record survives API errors, temporary gaps, and model-setting changes. Its source-check date remains visible; a changed configuration does not erase its fees or rules.
 
-   ```dotenv
-   OPENAI_API_KEY=your_actual_key_here
-   ```
+AI is an enrichment aid, **not a publication gate**. Decisions and the earlier job/field-state machinery remain available internally, but the normal schedule/public build does not wait for a second model verdict or a queue review state before showing useful sourced details. Internal warnings and raw extraction data are not included in the public build.
 
-   `.env` is ignored by Git. Keep the key there, not in the README or generated HTML. If you already added the key, skip these setup steps.
+Valid day/weekend/member/group options stay visible instead of collapsing into a misleading cheapest price. A fee marked “From” stays a floor. Registration status and group availability are separate from whether a fee is listed.
 
-4. Run with the environment file loaded explicitly:
+The default API allowance is configurable with `CA_HPDE_LLM_MAX_CALLS`, `CA_HPDE_LLM_BUDGET_USD`, and `CA_HPDE_ENRICHMENT_MAX_EVENTS`. These are per-run controls, not provider billing caps. Increase them deliberately for a catch-up run. `.env.example` documents model and price settings. The current record model is `gpt-6-luna`; no API key is sent to visitors' browsers.
 
-   ```bash
-   uv run --env-file .env python main.py --export-ics
-   ```
+## Public static build
 
-   Without `--env-file .env`, the key must already be exported in your shell. A bare `uv run` does not automatically load this project's `.env`.
+Generate only the shareable files under `public/`:
 
-Without a key, conventional scrapers and previously enriched records still work. Newly collected rules remain **unverified**. `--offline` makes no OpenAI or source requests.
+```bash
+# Cached records only; no API calls:
+uv run python -m ca_hpde_tracker.publish
 
-### What OpenAI does
+# Improve retained event records with public detail pages and OpenAI, then publish:
+uv run --env-file .env python -m ca_hpde_tracker.publish --enrich
+```
 
-After collection and deduplication, SQLite queues document refresh, event extraction, policy extraction, and field corroboration. Successful **Responses structured extraction** is saved before **Decisions** checks, so reaching a budget limit does not force extraction to start again. Bounded individual claim checks also reuse successful cached results. Readable briefs are assembled from accepted facts, not a free-form suitability recommendation.
+Run `main.py` first when you want fresh source schedule discovery; the publisher uses retained event identities. Public publishing creates only:
 
-Linked organizer policies are versioned by organizer, URL, content hash, and semantic configuration. Their extraction can be reused by multiple events. Inheritance requires an explicit event link and quoted evidence that the event offers the named groups; an organizer name or generic catalog alone does not establish applicability. Event-specific rules take precedence for their scope. General policy reuse never asserts that seats are available.
+- `public/index.html` — sanitized filterable dashboard with embedded calendar download.
+- `public/hpde_california.ics` — all upcoming calendar entries.
 
-This is not a driver-suitability or safety score. No prior-experience requirement is inferred from labels such as “Green,” a vehicle requirement, or an organizer's reputation. Unverified, contradictory, or weakly corroborated fields stay unverified. General organizer policies do not establish seat availability.
+`.env`, SQLite databases, diagnostics, API usage, model warnings, rejected proposals, and raw local extraction state are not web-served. Keep `.env`, `review.json`, and the project directory outside any nginx document root.
 
-The [Decisions API](https://developers.openai.com/api/docs/guides/decisions) is a public-beta endpoint, `POST /v1/decisions`, using `gpt-6-luna`. Its default corroboration cutoff is configurable; model confidence is not proof. When Decisions is enabled but unavailable or over budget, proposed claims remain unverified and are kept only in technical evidence; the base event stays visible. Set `CA_HPDE_DECISIONS_ENABLED=false` to explicitly use only Responses plus local quote/type validation.
+Publication is staged; nginx reads complete static files. Visitors do not trigger scraping or API calls. The hosted page remains available independently of the Python process. Refresh is currently manual: no autonomous recurring paid extraction is installed.
 
-| Setting | Default | Purpose |
-|---|---|---|
-| `CA_HPDE_RULES_MODEL` | `gpt-6-luna` | Structured run-group rule extraction |
-| `CA_HPDE_DECISIONS_MODEL` | `gpt-6-luna` | Per-claim corroboration |
-| `CA_HPDE_DECISIONS_MIN_CONFIDENCE` | `0.85` | Baseline acceptance cutoff, not a calibrated safety guarantee |
-| `CA_HPDE_OPENAI_MODEL` | `gpt-4.1-mini` | Fallback discovery from irregular text, images, PDFs |
-| `CA_HPDE_LLM_MAX_CALLS` | `10` | Shared total for all Responses and Decisions calls per run |
-| `CA_HPDE_LLM_BUDGET_USD` | `2` | Local estimated reservation budget per run |
-| `CA_HPDE_DISCOVERY_LLM_MAX_CALLS` | `2` | Discovery calls before reserving the remaining allowance for rules |
-| `CA_HPDE_ENRICHMENT_MAX_EVENTS` | `10` | Maximum events attempted for enrichment per run |
-| `CA_HPDE_ENRICHMENT_MAX_CLAIMS` | `40` | Maximum durable jobs claimed per run, including model-free work |
+## nginx and Tailscale Funnel
 
-Budgets are estimates, not provider billing caps. API retries are disabled; document size, page counts, and output tokens are bounded. Rules caching keys include event context, source content, models, schema, prompt version, and Decisions settings. Unchanged content can reuse its result on later days. Changed source content invalidates previously published rule filters. Cached rule facts with unchanged context retain the event's calendar UID.
+```bash
+docker compose -f deploy/compose.yaml up -d
+docker exec ca-hpde-tracker-nginx nginx -t
+tailscale funnel --bg --https=8443 --yes http://127.0.0.1:8788
+```
 
-Budget-held/API-unavailable rule checks are retried on the next eligible run, even within the document cache TTL. Changing extraction models or Decisions settings requires rechecking prior claims. If you customize those settings in `.env`, load that same file for offline commands as well.
+The unprivileged nginx container is restart-managed (`unless-stopped`), read-only, bound only to `127.0.0.1:8788`, and mounts only `public/` plus its nginx configuration. Docker must be enabled at boot. nginx allows `/`, `/index.html`, and `/hpde_california.ics`; other paths return errors, not directory listings.
 
-At these defaults, only part of a large schedule may be enriched in one run. Existing listings remain visible, with **Rules not yet verified** where appropriate. Subsequent runs reuse fresh reports and work on remaining events within the same limits. Increase call/event limits deliberately if you want more coverage per run.
+Funnel intentionally uses a **separate public HTTPS port 8443**, leaving this host's existing private Tailscale routes on 443/8444 untouched. Funnel requires the node to be approved by the tailnet's policy/admin. Once approved and enabled, the expected page is:
 
-### Resume enrichment and inspect progress
+`https://thursday.tail1a65ff.ts.net:8443/`
 
-- `--enrich-only`: work on retained events without re-running source schedule discovery. It may fetch their allowed public detail/policy documents.
-- `--enrichment-status`: read queue/coverage state without HTTP, API calls, artifact writes, or creating a missing database. A legacy database is reported as awaiting migration.
-- `--retry-enrichment`: explicitly requeue held/retry work within ordinary budgets. It cannot be combined with `--offline` or status mode. Missing prerequisites remain unavailable.
-- `--enrich-only --offline`: render retained facts and coverage without claiming jobs or spending.
+This is a **public URL**, not authentication: anyone who reaches it may view the static schedule. The machine name is specific to this installation. Verify actual status with `tailscale funnel status` before sharing.
 
-Temporary errors wait between retries; blocked/review jobs do not continuously occupy the ready queue. Expired worker leases can be recovered after interruption, and late workers cannot overwrite a newer result. New ready extraction/classification work and older jobs share a persisted fairness schedule. The queue is local and only runs when invoked—there is no background spending service.
+To stop only this publication route, without resetting other Tailscale services:
 
-Coverage is processing coverage, not a promise that the publisher states every field. Diagnostics distinguish completed checks, pending work, unavailable sources, and field availability. A usable price can be shown while policy work remains pending. Default call/cost caps are shared by discovery and enrichment, not reset per stage.
+```bash
+tailscale funnel --https=8443 off
+docker compose -f deploy/compose.yaml down
+```
 
-### Entry-price meaning
+Do not use `tailscale serve reset` or `tailscale funnel reset` on a machine that hosts other routes.
 
-Passenger fees, optional coaching, deposits, discounts, merchandise/rentals, and vehicle MSRP restrictions are not driver-entry prices. The first dollar amount on a page is no longer automatically published. Valid entry prices retain their day/weekend/member/package basis; incomparable options do not become a misleading cheapest scalar. Price sorting puts missing/noncomparable scalars last.
+## Sources
 
-The database migration retains original source records and event/calendar IDs, but quarantines legacy prices that lack semantic support. This can temporarily reduce the number of displayed prices. The original snapshot is not silently rewritten as verified. Do not delete the cache to “fix” unknown prices; resume enrichment instead.
+- MotorsportReg — statewide California HPDE/Open Track discovery and event pages.
+- Speed Ventures — direct schedule and details.
+- Speed District — direct registration pages.
+- SpeedSF — direct schedule and linked registration pages.
+- Hooked On Driving — California schedule and linked run-group policies.
+- SoCal Drivers Club / SDC — direct schedule and products, including dedicated instructional days.
+- Public ClubRegistration event links for the configured PCA regions and POC. Its searchable index requires login; supply public links with `CA_HPDE_CLUB_URLS`. Club events found through other sources still appear.
 
-Documented standard prices checked on 2026-10-19: Luna Responses $0.10 input / $0.50 output per million tokens; Luna Decisions $0.10 per million input tokens with no output/cache charges; GPT-4.1 Mini Responses $0.40 input / $1.60 output. Pricing may change. Custom Responses models require explicit `CA_HPDE_INPUT_PRICE` / `CA_HPDE_OUTPUT_PRICE` for discovery, or `CA_HPDE_RULES_INPUT_PRICE` / `CA_HPDE_RULES_OUTPUT_PRICE` for rule extraction. Decisions input pricing is configurable with `CA_HPDE_DECISIONS_INPUT_PRICE`.
+Coverage is not guaranteed complete. Source access follows robots rules, public-only URLs, pacing, and local caching. Login/CAPTCHA bypass is not implemented. The [source-format audit](docs/research/2026-10-19-event-source-format-audit.md) inspected **28 event-detail pages across 11 organizers and 8 platforms**, identifying labeled fee fields, ticket packages, sale/member rates, and genuinely hidden prices. Its raw excerpts are test fixtures, never runtime events.
 
-## Sources and coverage
+## Calendar
 
-| Source ID | Discovery |
-|---|---|
-| `motorsportreg` | Verified statewide public calendar query, HPDE/Open Track, CA/US; canonical-venue validation |
-| `speed_ventures` | Public schedule and event detail pages |
-| `speed_district` | Public event registration cards; annual table parser |
-| `speedsf` | Current schedule discovered from homepage; direct MSR registration links |
-| `hooked_on_driving` | California direct schedule and registration details |
-| `socal_drivers_club` | Official schedule and event-registration products, including Beginner Days |
-| `clubregistration` | Public event-table parser; **public searchable index unavailable**. Supply public URLs using `CA_HPDE_CLUB_URLS` |
-
-ClubRegistration is scoped to PCA Orange Coast, Los Angeles, San Diego, Santa Barbara, Central Coast, Golden Gate, Diablo, and POC. Login-only discovery is intentionally unavailable. PCA/POC listings found through MSR still appear. Coverage is not guaranteed complete, even when other sources succeed. See [source audit](docs/source-audit.md).
-
-HTTP access uses a 12-hour SQLite/content-file cache, public-IP-pinned connections, robots policy, one request per host at a time, at least two seconds between requests, finite retries/timeouts, and bounded pagination/bytes/detail pages. Defaults: 10 list pages, 40 detail pages/source, 10 MiB/document, 50 MiB/source. Throttling with Retry-After defers work. Failures retain old observations with stale labels. Sources run sequentially to avoid bursts on shared registration hosts.
-
-The optional Playwright dependency is available via `uv sync --extra browser`, but runtime browser rendering currently reports unsupported rather than bypassing access controls. The inspected sources use public HTML/JSON, so normal collection does not require a browser.
-
-## Meaning of the data
-
-- **Passing and requirements:** published group-specific facts, not a recommendation or guarantee of eligibility. Point-by consent and passing areas are independent. Coaching and group availability are supporting details.
-- **Unknown:** missing or conflicting evidence, never an inferred negative. A registration URL does not establish Open status.
-- **Price:** a supported driver-entry offer, with its published package basis. A dash means no comparable validated scalar; check Details/original registration for options. Never interpret a passenger fee, discount, deposit, or vehicle value as entry.
-- **Sound:** event-specific dB only. Hiding strict ≤92 dB days leaves unknown limits visible.
-- **PCA/POC:** organizer affiliation, not a Porsche-only vehicle restriction.
-- **Layouts:** Classic vs Circuit, Big Willow vs Streets, Thunderhill East/West/5-Mile. Unspecified/mixed layouts are not silently defaulted.
-- **Venue metadata:** canonical names, layouts, regions, and official links. There is no home ZIP, mileage, drive-time estimate, or subjective run-off rating. See [venue metadata](docs/venue-metadata.md).
-- **Dates:** California-local upcoming cutoff; multi-day events remain visible through their inclusive end date. Weekend/weekday filters match any qualifying day in the range.
-- **Stale/unconfirmed:** last-known events retained through source failures or disappearance; absence is not cancellation. Explicit cancellation is retained for calendar updates and excluded from the schedule table. Previously cached beginner labels are discarded; they are not converted into passing rules.
-
-The old `--novice` flag has been retired. Use `--point-by`, `--passing-zones`, and `--requirement` for the specific published conditions you want to see.
-
-SQLite state defaults to `~/.cache/ca-hpde-tracker` (override `--cache-dir` or `CA_HPDE_CACHE_DIR`). Event UIDs persist there. Removing this directory resets identity history. Outputs are staged before publication; atomic file replacement protects each file. A whole artifact set is not a filesystem transaction. Advisory locks prevent simultaneous CLI publishers using the same output/cache path.
-
-## Google Calendar
-
-Import `hpde_california.ics` through Google Calendar's **Settings → Import & export**. Events are all-day entries with stable UIDs and an exclusive next-day end. Importing a file is a snapshot; repeated imports may not update/delete prior imported events as expected.
-
-Subscription requires hosting the refreshed ICS at a stable publicly reachable URL and subscribing via **Other calendars → From URL**. This project does not provide hosting. Local files cannot be subscribed to by Google Calendar. Exported known cancellations carry `STATUS:CANCELLED`; filtering an event out is not a deletion notice.
+Use **Download calendar · N** for exactly the current filtered event selection, or import `hpde_california.ics` into Google Calendar. Files use stable UIDs and correct multi-day dates. A hosted ICS can also be subscribed to by URL, but Google decides its refresh cadence. File imports are snapshots and may not update/delete earlier imports reliably.
 
 ## Development
 
@@ -174,12 +127,4 @@ uv run mypy src
 uv build
 ```
 
-Tests use public-response fixtures and explicit test-only examples. No paid OpenAI calls or live source requests occur in the normal test suite. Browser tests exercise offline filtering, safe rendering, mobile overflow, and Python/JavaScript parity.
-
-See [verification record](docs/verification.md) for live results, independent-review fixes, and remaining limitations. A partial detail page leaves unknown fields and warnings; it does not make newly fetched listing data stale. Calendar assets that cannot be extracted still make discovery partial.
-
-The fact/queue migration is additive (schema version 3). Existing version-2 observations, cancellations, health records, and UIDs are retained. Back up `events.sqlite3` before upgrading an important personal schedule. Status-only mode does not migrate; an ordinary collection/enrichment command does. Source restrictions and ClubRegistration discovery limitations are unchanged.
-
-### Code map
-
-`models.py` and `venues.py` define event and venue contracts; `fetch.py` / `cache.py` control access; `extraction/` handles bounded documents, structured Responses extraction, and Decisions corroboration; `enrichment.py` collects linked rule documents; `rules.py` produces readable fact summaries; `sources/` contains the seven adapters; `normalize.py` / `reconcile.py` / `repository.py` retain source evidence and stable identities; `filters.py` drives same-group selection; `outputs/` and `templates/` produce terminal, HTML, and ICS; `cli.py` orchestrates a run.
+Tests are offline and use no paid API calls. Local state defaults to `~/.cache/ca-hpde-tracker`; preserve it to keep calendar identity history. Technical diagnostics remain local. See `docs/verification.md` and `docs/source-audit.md` for historical findings and limitations.

@@ -1,0 +1,7 @@
+# Event Espresso ticket-selector rows (tr.tckt-slctr-tbl-tr -> td.tckt-slctr-tbl-td-name strong + price)
+# source: https://speeddistrict.com/eventz/buttonwillow-raceway-13cw-october-31-november-1-2026/ fetched 2026-10-19 (cache)
+Both Days - Sat + Sun, 8am to 5pm (Full Throttle Entry) | $850.00
+Saturday - Full Day, 8am to 5pm (Full Throttle Entry) | $425.00
+Sunday - Full Day, 8am to 5pm (Full Throttle Entry) | $425.00
+Saturday - Half Day, 1pm to 5pm (Afternoon Apex) | $300.00
+Sunday - Half Day, 1pm to 5pm (Afternoon Apex) | $300.00

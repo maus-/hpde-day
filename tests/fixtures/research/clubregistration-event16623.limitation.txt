@@ -1,0 +1,9 @@
+# source: https://clubregistration.net/events/signUp.cfm/event/16623 fetched 2026-10-19 (repo tests/fixtures/live/club-detail.html)
+# finding: anonymous event-detail access denied/absent; homepage has no public event calendar (login-first flow)
+Event not found. Please contact the Event Registrar.
+Causes for this may be:
+Event is not yet posted.
+Event is in the past.
+Event does not exist.
+You know you're a racer if&hellip;
+You've ever fallen for a girl who not only bought a sports car but could tell y

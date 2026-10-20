@@ -1,0 +1,14 @@
+# organizer-written rate block inside MSR description (note the '$395.00.00' typo)
+# source: https://www.motorsportreg.com/events/cccr-buttonwillow-circuit-10-24-2026-raceway-classic-pca-california-088183
+# fetched: 2026-10-19 (cache)
+Rates for Buttonwillow
+PCA Member          $380.00
+Non PCA                 $395.00.00
+Driving instructors   $220.00
+Instruction               $190.00
+This is a rain or shine event.
+Camping sites with hookups and garages are available through the track.
+Fuel:
+  Various grades of fuel will be available at the track or at the fuel station across the street from the track..
+Food will be available at the track.
+Full elect

@@ -5,8 +5,9 @@ from .cache import Cache
 from .config import Settings
 from .extraction.openai import Extractor
 from .enrichment import invalidate_changed_rules
-from .jobs.runner import enrich_retained, enrichment_status, policy_config
+from .jobs.runner import enrichment_status
 from .facts.resolve import invalidate_document_facts
+from .records import recover_cached_fees, enrich_records, mark_record_freshness
 from .fetch import Fetcher
 from .models import Event, ReviewItem, ScheduleSnapshot, utcnow
 from .normalize import normalize
@@ -53,13 +54,13 @@ async def collect_schedule(
                 # Candidate review and detail gaps do not invalidate a fully traversed listing.
                 repository.apply_source(result, events, reviews)
             if settings.enrichment_max_events:
-                await enrich_retained(
+                await enrich_records(
                     repository,
                     extractor,
                     settings,
                     today=today,
                     refresh=refresh,
-                    retry=retry_enrichment,
+                    force=retry_enrichment,
                 )
             ai_usage = asdict(extractor.budget)
         finally:
@@ -74,26 +75,16 @@ async def collect_schedule(
             source_health.stale = True
     for event in events:
         invalidate_document_facts(event, cache)
+        recover_cached_fees(event, cache)
+        mark_record_freshness(event, cache, settings.cache_ttl)
         if event.rules.schema_version != "queue-1":
             invalidate_changed_rules(event, cache, settings)
         else:
-            if event.rules.policy_key != policy_config(settings):
-                from .models import RulesReport
-
-                event.rules = RulesReport()
+            # Preserve the organizer's last-good facts across model-setting changes.
             for url, hash_ in event.rules.documents.items():
                 document = cache.get_document(url)
                 if document and document.digest != hash_:
-                    from .models import RulesReport
-
-                    event.rules = RulesReport()
-                    for field, fact in event.facts.fields.items():
-                        if any(e.url == url for e in fact.provenance):
-                            from .facts.models import ResolvedFact
-
-                            event.facts.fields[field] = ResolvedFact(reason="source_changed")
-                            if field == "price":
-                                event.price_usd = None
+                    event.stale = True
                     break
         if (now - event.observed_at).total_seconds() >= settings.cache_ttl:
             event.stale = True

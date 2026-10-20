@@ -130,6 +130,11 @@ class RulesReport(Model):
 
 
 class Event(EventFacts):
+    record_source_hashes: dict[str, str] = Field(default_factory=dict)
+    record_preserved: bool = False
+    details_summary: str = ""
+    useful_details: list[str] = Field(default_factory=list)
+    entry_options: list[dict[str, Any]] = Field(default_factory=list)
     facts: ResolvedEventFacts = Field(default_factory=ResolvedEventFacts)
     rules: RulesReport = Field(default_factory=RulesReport)
     event_id: str = Field(default_factory=lambda: str(uuid4()))

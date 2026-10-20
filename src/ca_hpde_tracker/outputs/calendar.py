@@ -11,7 +11,9 @@ from ..rules import rules_brief
 from ..projection import project_event
 
 
-def build_calendar(events: Sequence[Event], *, generated_at: datetime) -> Calendar:
+def build_calendar(
+    events: Sequence[Event], *, generated_at: datetime, public: bool = False
+) -> Calendar:
     calendar = Calendar()
     calendar.add("prodid", "-//ca-hpde-tracker//California HPDE//EN")
     calendar.add("version", "2.0")
@@ -40,6 +42,38 @@ def build_calendar(events: Sequence[Event], *, generated_at: datetime) -> Calend
             *event.conflicts,
             event.registration_url or event.details_url or "",
         ]
+        if public:
+            notes = [event.title, event.details_summary, *event.useful_details]
+            if view["price_display"] != "—":
+                notes.append("Driver entry: " + view["price_display"])
+            if event.sound_limit_db is not None:
+                notes.append(f"Sound: {event.sound_limit_db} dB")
+            if event.registration_status != "Unknown":
+                notes.append("Registration: " + event.registration_status)
+            if event.conflicts:
+                notes.append("Sources differ; check the organizer’s registration page.")
+            if event.stale:
+                notes.append("Last-known record; check current details with the organizer.")
+            for group in event.rules.groups:
+                details = []
+                if group.point_by != "unknown":
+                    details.append(
+                        "Point-by required"
+                        if group.point_by == "required"
+                        else "Point-by not required"
+                    )
+                if group.passing_zones != "unknown":
+                    details.append(
+                        {
+                            "straights": "Straights only",
+                            "designated": "Designated passing zones",
+                            "anywhere": "Passing anywhere",
+                        }[group.passing_zones]
+                    )
+                details.extend(r.text for r in group.requirements)
+                if details:
+                    notes.append(group.name + ": " + "; ".join(details))
+            notes.append(event.registration_url or event.details_url or "")
         for group in event.rules.groups:
             if group.applies_on:
                 notes.append(
@@ -56,5 +90,7 @@ def build_calendar(events: Sequence[Event], *, generated_at: datetime) -> Calend
     return calendar
 
 
-def write_calendar(events: Sequence[Event], path: Path, *, generated_at: datetime) -> None:
-    atomic_write(path, build_calendar(events, generated_at=generated_at).to_ical())
+def write_calendar(
+    events: Sequence[Event], path: Path, *, generated_at: datetime, public: bool = False
+) -> None:
+    atomic_write(path, build_calendar(events, generated_at=generated_at, public=public).to_ical())

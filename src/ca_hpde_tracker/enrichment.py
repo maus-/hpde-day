@@ -64,18 +64,14 @@ async def collect_rule_documents(
 
 def invalidate_changed_rules(event: Event, cache: Cache, settings: Settings | None = None) -> None:
     if event.rules.schema_version and event.rules.schema_version != RULES_VERSION:
-        event.rules = RulesReport(
-            warnings=["Rule extraction changed; prior claims need rechecking"]
-        )
+        # Extraction settings are not a change to the organizer's published rules.
+        # Keep last-good details; the next successful refresh can replace them.
         return
     if (
         settings is not None
         and event.rules.schema_version == RULES_VERSION
         and event.rules.policy_key != rules_policy_key(settings)
     ):
-        event.rules = RulesReport(
-            warnings=["Rule verification settings changed; prior claims need rechecking"]
-        )
         return
     for url, digest in event.rules.documents.items():
         current = cache.get_document(url)

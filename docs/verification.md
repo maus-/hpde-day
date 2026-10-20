@@ -160,3 +160,44 @@ Final offline evidence: **169 tests pass**, Ruff formatting/lint clean, mypy cle
 - Per-group corroboration slices persist in content-keyed cache beneath a classification stage, rather than one SQL job per question. Cost: queue diagnostics are stage-level rather than per question.
 - Stopped paid verification at ten attempts even though the corrected schema was not yet live-checked. Cost: a later real API run can reveal additional provider-format issues. Earlier API success and offline fake-client tests are not substituted as proof.
 - Packaging/migration/render checks omitted from the review were completed separately. Cost: untested operating systems/browser engines and restricted sources can still differ.
+
+## Regression recovery and public nginx hosting
+
+The user reported that the normalization machinery suppressed all fees and replaced useful details with review internals. This was reproduced: 41 fee values still existed in raw event history while the rendered schedule exposed zero. No old rule report matched the current model-policy fingerprint, so a configuration change also cleared the displayed group facts.
+
+The default path is now deliberately simpler: source discovery → labeled parser/cached recovery → one Responses extraction for an event's fee options, short summary, groups, and practical details → last-good event record → static output. The earlier queue remains readable for historical diagnostics but is no longer a publication gate. Decisions is not required to show a usable record. API failure or changed model configuration does not erase previously useful fees/details.
+
+### Live data and source research
+
+- A real Speed Ventures event (Streets of Willow, October 31) returned $340 per driver and a useful event summary from the new extraction path; the record was persisted and shown through nginx.
+- A 40-call catch-up pass produced useful details for 41 events, with 19 single-price records plus multi-package/member options. Its reserved estimate was $0.2182427, not an invoice. A second pass was invoked to process the remaining records, reusing cached results.
+- Separate read-only research inspected 28 event-detail pages across 11 organizers / 8 platforms, with source URLs and minimal excerpts under `docs/research/2026-10-19-event-source-format-audit.md` and `tests/fixtures/research/`. No API key or database was modified by that research.
+- Findings led to small source-specific fee parsers: Speed Ventures labeled Price fields; Speed District named full-day/half-day/weekend ticket rows; SDC effective Product sale price rather than original/list price. Prose-only MSR detail pages remain appropriate for quoted LLM extraction. Passenger fees and unpublished prices are not invented into driver registration fees.
+
+### Deployment evidence
+
+- Unprivileged pinned nginx container `ca-hpde-tracker-nginx`, Docker restart policy `unless-stopped`, Docker enabled at boot. Container healthcheck is healthy; `nginx -t` passes.
+- nginx listens only on host loopback `127.0.0.1:8788`, mounts only sanitized `public/` plus its config, runs read-only with dropped capabilities, and serves only `/`, `/index.html`, `/hpde_california.ics`.
+- Local checks: page/ICS HTTP 200; `/.env`, `/review.json`, `/cache.sqlite3` HTTP 404; traversal request HTTP 400. Security headers include no-sniff, no-referrer, frame denial, no-cache, and a restrictive static-content CSP.
+- Funnel required a tailnet node approval. After approval, `tailscale funnel --bg --https=8443 --yes http://127.0.0.1:8788` succeeded and reported the public endpoint `https://thursday.tail1a65ff.ts.net:8443/`.
+- Public HTTPS returned 200. Tailscale's AllowFunnel map contains **only** `thursday.tail1a65ff.ts.net:8443`; existing private services on 443 and 8444 were not exposed or reset.
+- The static public payload uses an allowlist and omits `.env`, database paths, policy fingerprints, model warnings, held proposals, queue/coverage/API metadata, and technical raw-extraction panels. Normal CLI HTML now uses the same sanitized view.
+- Publishing is manual; no recurring paid API timer was installed. Browser visits never invoke Python/OpenAI.
+
+### Independent review fixes
+
+A read-only reviewer found no critical issue or credential exposure. Three important findings were reproduced with failing regressions and fixed: internal notes crossing the public ICS boundary, silent record-extraction failures, and stale last-good records lacking a visible stale marker/recheck priority. Public ICS now uses a separate safe description projection (also used by embedded calendar downloads); failures are logged locally by event ID and exception class with no key/body disclosure; changed/expired record documents mark the retained record stale and prioritize refreshing it.
+
+Minor remaining operational notes: publishing writes `./public`, so run from the project directory; per-field freshness remains conservatively represented by the oldest preserved check time. The older `--retry-enrichment` flag now explicitly bypasses the event-record model-result cache rather than pretending to operate a publication queue. Further removal of dormant queue code is cleanup, not required to serve useful fees/details.
+
+### Final record-recovery evidence
+
+- **89 upcoming events, 61 with registration fees/package options, 87 with useful details**, served at **https://thursday.tail1a65ff.ts.net:8443/**. The latest sanitized public HTML was fetched over HTTPS and compared byte-for-byte with `public/index.html`; response HTTP 200. Public ICS parses to 89 events.
+- The public browser rendered all 89 desktop rows/mobile cards. Selecting Speed District shows its actual $425/day, $850/weekend, and $300/half-day packages rather than an unlabeled minimum; the downloaded three-event filtered calendar matches those rows. No browser errors or mobile page overflow occurred.
+- Public ICS and embedded VEVENT fragments now omit technical `notes`, `price_notes`, raw conflict field names, and verification-state paragraphs. No raw-extraction panel is rendered in public. Source facts, summaries, actual fee bases, and reader-facing differences remain available.
+- Source changes/expired documents retain last-known details with a stale marker and higher refresh priority, instead of erasing them. Failed record extraction is counted and logged locally using only event identity and exception class; keys and provider request bodies are not logged.
+- Fee bases are normalized to concise day/weekend/event/session/half-day labels, while member/non-member/early-bird and ticket-specific conditions are preserved. Multiple options remain visible even when no single comparable scalar exists.
+- **186 tests pass**, Ruff formatting/lint and mypy clean (56 source files). Wheel/sdist built. All important independent-review findings received failing regression tests and passing fixes; no second review was dispatched.
+- Hosting is persistent through Docker restart policy and Tailscale background Funnel; paid data refresh is intentionally manual. The next refresh command is `uv run --env-file .env python -m ca_hpde_tracker.publish --enrich` from the checkout. Run `main.py` before publishing when fresh schedule discovery is needed.
+
+The separate catch-up batches made 40 and 46 successful Responses attempts (plus the initial one-event proof), with local reserved estimates of $0.2182427 and $0.242556 for those two batches. These are not billed-cost statements. The old ten-attempt schema failure is historical; the replacement EventRecord schema has now been live exercised across the schedule. Optional contributions are retained as useful additional requirements rather than duplicated driver-entry alternatives.

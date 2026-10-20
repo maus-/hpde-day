@@ -1,0 +1,41 @@
+{
+ "_source": "https://www.socaldriversclub.com/event-registration/p/buttonwillow-classic-cw13-111226-pre-gta",
+ "_fetched": "2026-10-19 (cache)",
+ "jsonld_product": {
+  "@type": "Product",
+  "name": "Buttonwillow 'Classic' CW13 PRE-GTA 11/12/26 [Thursday] \u2014 SoCal Drivers Club",
+  "offers": {
+   "price": 495.0,
+   "priceCurrency": "USD",
+   "url": "https://www.socaldriversclub.com/event-registration/p/buttonwillow-classic-cw13-111226-pre-gta",
+   "availability": "InStock",
+   "sku": "SDCPREGTA2026BW",
+   "@context": "http://schema.org",
+   "@type": "Offer"
+  }
+ },
+ "squarespace_variants": [
+  {
+   "id": "66636224-2505-416a-8552-dd57a01083c6",
+   "sku": "SDCPREGTA2026BW",
+   "price": {
+    "currencyCode": "USD",
+    "value": 49500,
+    "decimalValue": "495.00",
+    "fractionalDigits": 2
+   },
+   "salePrice": {
+    "currencyCode": "USD",
+    "value": 0,
+    "decimalValue": "0.00",
+    "fractionalDigits": 2
+   },
+   "onSale": false,
+   "stock": {
+    "unlimited": false,
+    "quantity": 9
+   },
+   "attributes": {}
+  }
+ ]
+}

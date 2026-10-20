@@ -1,4 +1,5 @@
 import sqlite3
+import json
 from decimal import Decimal
 from collections.abc import Sequence
 from contextlib import contextmanager
@@ -130,6 +131,10 @@ class Repository:
                 r[0]: ResolvedEventFacts.model_validate_json(r[1])
                 for r in db.execute("SELECT event_id,payload FROM resolved_facts")
             }
+            records = {
+                r[0]: json.loads(r[1])
+                for r in db.execute("SELECT event_id,payload FROM event_records")
+            }
         for event in events:
             original = (
                 event.facts
@@ -163,7 +168,39 @@ class Repository:
             report = reports.get(event.event_id)
             if report and report.event_fingerprint == event_fingerprint(event):
                 event.rules = report
+            from .records import apply_record
+
+            if event.event_id in records:
+                apply_record(event, records[event.event_id])
         return events
+
+    def save_record(self, event, record):
+        if record.get("event_context") != event_fingerprint(event):
+            raise ValueError("Record does not match event")
+        with self.connect() as db:
+            row = db.execute(
+                "SELECT payload FROM event_records WHERE event_id=?", (event.event_id,)
+            ).fetchone()
+            if row:
+                old = json.loads(row[0])
+                if old.get("event_context") == record["event_context"]:
+                    record = dict(record)
+                    preserved = False
+                    for field in ["summary", "fees", "groups", "useful_details"]:
+                        if not record.get(field) and old.get(field):
+                            record[field] = old[field]
+                            preserved = True
+                    if preserved:
+                        record["preserved_from_older_source"] = old.get("documents") != record.get(
+                            "documents"
+                        ) or old.get("preserved_from_older_source", False)
+                        record["checked_at"] = min(
+                            old.get("checked_at", record["checked_at"]), record["checked_at"]
+                        )
+            db.execute(
+                "INSERT OR REPLACE INTO event_records VALUES (?,?)",
+                (event.event_id, json.dumps(record)),
+            )
 
     def save_rules(self, event: Event, report: RulesReport) -> None:
         if report.event_fingerprint != event_fingerprint(event):

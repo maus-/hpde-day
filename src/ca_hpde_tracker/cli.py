@@ -165,7 +165,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                 prefix=".hpde-output-", dir=settings.output_dir
             ) as temp:
                 staging = Path(temp)
-                write_dashboard(snapshot, filters, staging / "schedule.html", today=today)
+                write_dashboard(
+                    snapshot, filters, staging / "schedule.html", today=today, public=True
+                )
                 if args.export_ics:
                     write_calendar(
                         select_events(
@@ -173,6 +175,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                         ),
                         staging / "hpde_california.ics",
                         generated_at=snapshot.generated_at,
+                        public=True,
                     )
                 report = {
                     "generated_at": snapshot.generated_at.isoformat(),

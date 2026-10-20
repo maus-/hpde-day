@@ -1,0 +1,41 @@
+{
+ "_source": "https://www.socaldriversclub.com/event-registration/p/chuckwalla-valley-raceway-cw-dec-4-2026",
+ "_fetched": "2026-10-19 (cache)",
+ "jsonld_product": {
+  "@type": "Product",
+  "name": "Chuckwalla CW 12/4/26 [Friday] \u2014 SoCal Drivers Club",
+  "offers": {
+   "price": 400.0,
+   "priceCurrency": "USD",
+   "url": "https://www.socaldriversclub.com/event-registration/p/chuckwalla-valley-raceway-cw-dec-4-2026",
+   "availability": "InStock",
+   "sku": "SDCDEC426CW",
+   "@context": "http://schema.org",
+   "@type": "Offer"
+  }
+ },
+ "squarespace_variants": [
+  {
+   "id": "e0a261b6-a9fe-4bc4-9ad4-783425b66d9b",
+   "sku": "SDCDEC426CW",
+   "price": {
+    "currencyCode": "USD",
+    "value": 47500,
+    "decimalValue": "475.00",
+    "fractionalDigits": 2
+   },
+   "salePrice": {
+    "currencyCode": "USD",
+    "value": 40000,
+    "decimalValue": "400.00",
+    "fractionalDigits": 2
+   },
+   "onSale": true,
+   "stock": {
+    "unlimited": false,
+    "quantity": 39
+   },
+   "attributes": {}
+  }
+ ]
+}

@@ -46,11 +46,24 @@ def project_event(event, facts, *, today):
         else "—"
     )
     if amount is not None and basis not in {"", "unknown"}:
-        display += " / " + basis
+        display += (" " if basis.lower().startswith("per ") else " / ") + basis
     if amount is not None and isinstance(value, dict) and value.get("is_floor"):
         display = "From " + display
     if isinstance(value, dict) and value.get("conditions"):
         display += " · " + value["conditions"]
+    if amount is None and event.entry_options:
+        options = []
+        for fee in event.entry_options:
+            amount_text = f"${Decimal(str(fee['amount'])):,.0f}"
+            if fee.get("is_floor"):
+                amount_text = "From " + amount_text
+            basis = fee.get("basis", "")
+            options.append(
+                amount_text
+                + ((" / " + basis) if basis not in {"", "unknown"} else "")
+                + (" · " + fee["conditions"] if fee.get("conditions") else "")
+            )
+        display = " · ".join(dict.fromkeys(options))
     return {
         "date_label": compact_date(event),
         "day_label": event.day_label,

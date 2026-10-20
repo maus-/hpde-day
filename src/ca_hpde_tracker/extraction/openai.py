@@ -31,6 +31,7 @@ Do not confuse multi-event calendar headers, footer copyright years, or navigati
 
 @dataclass
 class UsageBudget:
+    record_failures: int = 0
     calls: int = 0
     estimated_usd: float = 0
     input_tokens: int = 0

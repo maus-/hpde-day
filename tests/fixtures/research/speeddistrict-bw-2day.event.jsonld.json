@@ -1,0 +1,65 @@
+{
+  "@context": "http://schema.org/",
+  "@type": "Event",
+  "name": "Buttonwillow Raceway (13CW) \/\/ October 31 - November 1, 2026",
+  "startDate": "2026-10-31T08:00:00-07:00",
+  "endDate": "2026-11-01T17:00:00-08:00",
+  "description": "Cap off spooky season behind the wheel - Speed District's Halloween weekend takeover at Buttonwillow Raceway, October 31-November 1, 2026. Capped at 65 drivers per day.",
+  "url": "https://speeddistrict.com/eventz/buttonwillow-raceway-13cw-october-31-november-1-2026/",
+  "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+  "eventStatus": [ "https://schema.org/EventScheduled" ],
+  "offers": [
+        {
+      "@type": "Offer",
+      "url": "https://speeddistrict.com/eventz/buttonwillow-raceway-13cw-october-31-november-1-2026/",
+      "validFrom": "2026-07-11T00:00:00-07:00",
+      "validThrough": "2026-11-01T15:59:59-08:00",
+      "price": "425.00",
+      "priceCurrency": "USD"
+        ,"availability": "https://schema.org/InStock"
+            },    {
+      "@type": "Offer",
+      "url": "https://speeddistrict.com/eventz/buttonwillow-raceway-13cw-october-31-november-1-2026/",
+      "validFrom": "2026-07-11T00:00:00-07:00",
+      "validThrough": "2026-11-01T15:59:59-08:00",
+      "price": "425.00",
+      "priceCurrency": "USD"
+        ,"availability": "https://schema.org/InStock"
+            },    {
+      "@type": "Offer",
+      "url": "https://speeddistrict.com/eventz/buttonwillow-raceway-13cw-october-31-november-1-2026/",
+      "validFrom": "2026-07-11T00:00:00-07:00",
+      "validThrough": "2026-11-01T15:59:59-08:00",
+      "price": "300.00",
+      "priceCurrency": "USD"
+        ,"availability": "https://schema.org/InStock"
+            },    {
+      "@type": "Offer",
+      "url": "https://speeddistrict.com/eventz/buttonwillow-raceway-13cw-october-31-november-1-2026/",
+      "validFrom": "2026-07-11T00:00:00-07:00",
+      "validThrough": "2026-11-01T15:59:59-08:00",
+      "price": "300.00",
+      "priceCurrency": "USD"
+        ,"availability": "https://schema.org/InStock"
+            },    {
+      "@type": "Offer",
+      "url": "https://speeddistrict.com/eventz/buttonwillow-raceway-13cw-october-31-november-1-2026/",
+      "validFrom": "2026-07-11T00:00:00-07:00",
+      "validThrough": "2026-11-01T15:59:59-08:00",
+      "price": "850.00",
+      "priceCurrency": "USD"
+        ,"availability": "https://schema.org/InStock"
+            }    ],
+  "location": {
+    "@type": "Place",
+    "name": "Buttonwillow Raceway",
+    "url": "https://speeddistrict.com/venues/buttonwillow-raceway/",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Buttonwillow",
+      "addressRegion": "California",
+      "streetAddress": "24551 W Lerdo Hwy"    }
+  }
+            ,
+  "image": "https://speeddistrict.com/wp-content/uploads/2026/07/buttonwillow_5102-150x150.jpg"
+            }

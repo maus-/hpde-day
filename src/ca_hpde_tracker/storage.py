@@ -27,6 +27,7 @@ class Database:
                 CREATE TABLE IF NOT EXISTS fact_observations(id TEXT PRIMARY KEY,event_id TEXT,payload TEXT);
                 CREATE TABLE IF NOT EXISTS field_checks(id TEXT PRIMARY KEY,event_id TEXT,payload TEXT);
                 CREATE TABLE IF NOT EXISTS resolved_facts(event_id TEXT PRIMARY KEY,payload TEXT);
+                CREATE TABLE IF NOT EXISTS event_records(event_id TEXT PRIMARY KEY,payload TEXT);
                 CREATE TABLE IF NOT EXISTS policy_versions(id TEXT PRIMARY KEY,payload TEXT);
                 CREATE TABLE IF NOT EXISTS policy_bindings(id TEXT PRIMARY KEY,event_id TEXT,payload TEXT);
                 CREATE TABLE IF NOT EXISTS enrichment_jobs(id TEXT PRIMARY KEY,kind TEXT,owner TEXT,status TEXT,created REAL,eligible REAL,lease_until REAL,token TEXT,payload TEXT);
