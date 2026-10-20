@@ -77,7 +77,16 @@ def extract_money(text: str, url: str) -> list[MoneyObservation]:
         )
         conditions = "Member rate" if re.search(r"\bmember", lower) else ""
         offers.append(
-            MoneyObservation.model_validate(dict(amount=Decimal(match[1].replace(',', '')),category=category,basis=basis,conditions=conditions,evidence=[FactEvidence(url=url,quote=context)],accepted=category!='unclear'))
+            MoneyObservation.model_validate(
+                dict(
+                    amount=Decimal(match[1].replace(",", "")),
+                    category=category,
+                    basis=basis,
+                    conditions=conditions,
+                    evidence=[FactEvidence(url=url, quote=context)],
+                    accepted=category != "unclear",
+                )
+            )
         )
     return offers
 

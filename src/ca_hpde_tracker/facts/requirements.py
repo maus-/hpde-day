@@ -56,7 +56,7 @@ def parse_track_day_threshold(text: str) -> NumericThreshold | None:
         "at most": "lte",
         "exactly": "eq",
     }.get(match[1], "gte")
-    return NumericThreshold.model_validate(dict(value=Decimal(value),comparator=compare))
+    return NumericThreshold.model_validate(dict(value=Decimal(value), comparator=compare))
 
 
 def normalize_requirement(kind: str, text: str) -> RequirementValue:
