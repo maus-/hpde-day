@@ -101,6 +101,7 @@ def normalize(candidate: CandidateEvent, *, today: date) -> Event | ReviewItem:
                             "amount": str(price.amount),
                             "basis": price.basis,
                             "conditions": price.conditions,
+                            "is_floor": price.is_floor,
                         },
                         provenance=[e for m in price.offers for e in m.evidence],
                         checked_at=candidate.observed_at,

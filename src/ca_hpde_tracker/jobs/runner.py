@@ -11,6 +11,8 @@ from ..extraction.event_facts import ExtractionBundle, extract_event_facts, VERS
 from ..extraction.classify import classify_artifact
 from ..extraction.rules import rules_policy_key
 from ..facts.models import ResolvedEventFacts, ResolvedFact
+from ..facts.resolve import merge_event_facts
+from ..facts.prices import extract_money, project_entry_price
 from ..fact_store import FactStore
 from ..fetch import Fetcher
 from ..models import DrivingGroup, RulesReport, Event
@@ -30,6 +32,21 @@ def digest(value):
 
 def policy_config(settings):
     return digest([VERSION, settings.rules_model, rules_policy_key(settings)])
+
+
+def supersede_outdated(store, settings):
+    by_owner: dict[str, set[str]] = {}
+    for job in store.list_current():
+        expected = (
+            VERSION + settings.rules_model
+            if job.kind in {"extract_policy", "normalize_event"}
+            else policy_config(settings)
+        )
+        by_owner.setdefault(job.owner, set())
+        if job.config_version == expected:
+            by_owner[job.owner].add(job.id)
+    for owner, valid in by_owner.items():
+        store.supersede_owner(owner, valid)
 
 
 def classify_job(spec, artifact, settings, *, dependencies=None):
@@ -60,6 +77,7 @@ async def enrich_retained(
     repository, extractor, settings, *, today: date, refresh: bool, retry=False
 ):
     store = JobStore(repository.database)
+    supersede_outdated(store, settings)
     events = [
         e
         for e in repository.list_events()
@@ -232,7 +250,12 @@ async def enrich_retained(
                             now=datetime.now(UTC),
                         )
                         continue
-                    result = await classify_artifact(artifact, event, extractor=extractor)
+                    result = await classify_artifact(
+                        artifact,
+                        event,
+                        extractor=extractor,
+                        force=spec.inputs.get("force_classification", False),
+                    )
                     if result.get("deferred"):
                         store.defer(lease, "budget", now=datetime.now(UTC))
                         break
@@ -251,7 +274,7 @@ async def enrich_retained(
                     store.commit_result(lease, WorkResult(), now=datetime.now(UTC))
             except Exception as exc:
                 code = getattr(exc, "status_code", None)
-                if code in {401, 403, 404}:
+                if code in {400, 401, 403, 404}:
                     store.block(lease, "access_denied", now=datetime.now(UTC))
                 else:
                     store.fail(
@@ -283,6 +306,52 @@ def publish_completed(repository, cache, settings, *, today):
     jobs = store.list_current()
     by_id = {j.id: j for j in jobs}
     for event in repository.list_events():
+        extraction_jobs = [
+            j
+            for j in jobs
+            if j.owner == event.event_id
+            and j.kind == "normalize_event"
+            and j.status == "completed"
+            and j.config_version == VERSION + settings.rules_model
+        ]
+        for ejob in sorted(extraction_jobs, key=lambda j: j.created, reverse=True):
+            artifact = store.result(ejob.id) or {}
+            if not artifact_current(artifact, cache) or event_fingerprint(
+                Event.model_validate(ejob.inputs["event"])
+            ) != event_fingerprint(event):
+                continue
+            money = [
+                offer
+                for url, text in artifact.get("texts", {}).items()
+                for offer in extract_money(text, url)
+            ]
+            price = project_entry_price(money)
+            if price.amount is not None:
+                evidence = [e for offer in price.offers for e in offer.evidence]
+                for proof in evidence:
+                    proof.content_hash = artifact["documents"][proof.url]
+                    proof.fetched_at = datetime.fromisoformat(artifact["checked_at"])
+                current = ResolvedEventFacts(
+                    context=event_fingerprint(event),
+                    documents=artifact["documents"],
+                    fields={
+                        "price": ResolvedFact(
+                            state="published",
+                            value={
+                                "amount": str(price.amount),
+                                "basis": price.basis,
+                                "conditions": price.conditions,
+                                "is_floor": price.is_floor,
+                            },
+                            provenance=evidence,
+                            checked_at=artifact.get("checked_at"),
+                            reason="labeled_driver_entry",
+                        )
+                    },
+                )
+                event.facts = merge_event_facts(event.facts, current)
+                facts.save(event.event_id, event.facts)
+            break
         completed = [
             j
             for j in jobs
@@ -332,12 +401,12 @@ def publish_completed(repository, cache, settings, *, today):
                 groups = inherit_groups(event, policy, binding, groups)
                 links.append(p["url"])
                 manifest.update(pr.get("documents", {}))
-            price: ResolvedFact = ResolvedFact.model_validate(result.get("price", {}))
+            price_fact: ResolvedFact = ResolvedFact.model_validate(result.get("price", {}))
             resolved_fields: dict[str, ResolvedFact] = {
                 key: ResolvedFact.model_validate(value)
                 for key, value in result.get("fields", {}).items()
             }
-            resolved_fields["price"] = price
+            resolved_fields["price"] = price_fact
             f = ResolvedEventFacts(
                 context=event_fingerprint(event),
                 fields=resolved_fields,
@@ -345,7 +414,7 @@ def publish_completed(repository, cache, settings, *, today):
                 documents=manifest,
                 policy_links=links,
             )
-            facts.save(event.event_id, f)
+            facts.save(event.event_id, merge_event_facts(event.facts, f))
             repository.save_rules(
                 event,
                 RulesReport(

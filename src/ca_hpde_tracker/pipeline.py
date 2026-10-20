@@ -6,6 +6,7 @@ from .config import Settings
 from .extraction.openai import Extractor
 from .enrichment import invalidate_changed_rules
 from .jobs.runner import enrich_retained, enrichment_status, policy_config
+from .facts.resolve import invalidate_document_facts
 from .fetch import Fetcher
 from .models import Event, ReviewItem, ScheduleSnapshot, utcnow
 from .normalize import normalize
@@ -72,6 +73,7 @@ async def collect_schedule(
         ):
             source_health.stale = True
     for event in events:
+        invalidate_document_facts(event, cache)
         if event.rules.schema_version != "queue-1":
             invalidate_changed_rules(event, cache, settings)
         else:

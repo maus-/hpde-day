@@ -104,7 +104,16 @@ class SpeedVentures(Source):
                     event_id=parse_qs(urlsplit(url).query).get("id", [None])[0],
                 )
                 # Venue icon explicitly distinguishes the Big Track despite the generic heading.
-                amount = re.search(r"\$(\d+(?:\.\d{2})?)", text)
+                # Only the observed date/entry-price column's standalone price span.
+                # Passenger/discount prose elsewhere in the card is not entry evidence.
+                price_spans = stamp.parent.find_all("span", recursive=False) if stamp.parent else []
+                amounts = [
+                    re.fullmatch(r"\s*\$(\d+(?:\.\d{2})?)\s*", node.get_text(strip=True))
+                    for node in price_spans
+                    if node is not stamp
+                ]
+                amounts = [a for a in amounts if a is not None]
+                amount = amounts[0] if len(amounts) == 1 else None
                 if amount:
                     event.price_usd = Decimal(amount[1])
                     event.evidence.append(
@@ -121,6 +130,7 @@ class SpeedVentures(Source):
                                     quote=amount[0],
                                     content_hash=doc.digest,
                                     fetched_at=doc.fetched_at,
+                                    source_role="listing",
                                 )
                             ],
                         )

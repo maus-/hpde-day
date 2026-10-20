@@ -73,6 +73,8 @@ async def test_resume_uses_extraction_not_responses_again(tmp_path, event_factor
         refresh=False,
     )
     assert client.extractions == 1
+    # Deterministic driver-entry evidence must not wait for a blocked group check.
+    assert repo.list_events()[0].price_usd == 300
     settings = settings.model_copy(update={"llm_max_calls": 2})
     await enrich_retained(
         repo,

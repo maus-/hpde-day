@@ -47,6 +47,8 @@ def project_event(event, facts, *, today):
     )
     if amount is not None and basis not in {"", "unknown"}:
         display += " / " + basis
+    if amount is not None and isinstance(value, dict) and value.get("is_floor"):
+        display = "From " + display
     if isinstance(value, dict) and value.get("conditions"):
         display += " · " + value["conditions"]
     return {

@@ -21,7 +21,7 @@ def quote_valid(e, texts):
     )
 
 
-async def classify_artifact(artifact: dict, event, *, extractor) -> dict:
+async def classify_artifact(artifact: dict, event, *, extractor, force: bool = False) -> dict:
     texts = artifact.get("texts", {})
     documents = {
         url: PreparedDocument(
@@ -82,7 +82,7 @@ async def classify_artifact(artifact: dict, event, *, extractor) -> dict:
                     ).encode()
                 ).hexdigest()
             )
-            cached = extractor.cache.get_extraction(key)
+            cached = None if force else extractor.cache.get_extraction(key)
             if cached:
                 resolved = json.loads(cached)
                 verified.extend(DrivingGroup.model_validate(g) for g in resolved["groups"])
@@ -184,7 +184,12 @@ async def classify_artifact(artifact: dict, event, *, extractor) -> dict:
     )
     field = ResolvedFact(
         state=state,
-        value={"amount": str(price.amount), "basis": price.basis, "conditions": price.conditions}
+        value={
+            "amount": str(price.amount),
+            "basis": price.basis,
+            "conditions": price.conditions,
+            "is_floor": price.is_floor,
+        }
         if state == "published"
         else None,
         reason=price.reason,

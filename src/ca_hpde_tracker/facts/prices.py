@@ -29,6 +29,7 @@ class MoneyObservation(Contract):
     package_id: str = ""
     evidence: list[FactEvidence] = Field(default_factory=list)
     accepted: bool = False
+    is_floor: bool = False
 
 
 class PriceProjection(Contract):
@@ -37,6 +38,7 @@ class PriceProjection(Contract):
     conditions: str = ""
     offers: list[MoneyObservation] = Field(default_factory=list)
     reason: str = "not_published"
+    is_floor: bool = False
 
 
 def extract_money(text: str, url: str) -> list[MoneyObservation]:
@@ -85,6 +87,7 @@ def extract_money(text: str, url: str) -> list[MoneyObservation]:
                     conditions=conditions,
                     evidence=[FactEvidence(url=url, quote=context)],
                     accepted=category != "unclear",
+                    is_floor=bool(re.search(r"starting at|from\s*\$", lower)),
                 )
             )
         )
@@ -107,6 +110,7 @@ def project_entry_price(offers) -> PriceProjection:
         conditions=first.conditions,
         offers=accepted,
         reason="driver_entry",
+        is_floor=any(o.is_floor for o in accepted),
     )
 
 

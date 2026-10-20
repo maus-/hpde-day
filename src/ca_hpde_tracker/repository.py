@@ -9,6 +9,7 @@ from .reconcile import reconcile
 from .rules import event_fingerprint
 from .storage import Database
 from .facts.models import ResolvedEventFacts, ResolvedFact
+from .facts.resolve import merge_event_facts
 from .sources.base import SourceResult
 
 
@@ -130,13 +131,17 @@ class Repository:
                 for r in db.execute("SELECT event_id,payload FROM resolved_facts")
             }
         for event in events:
-            event.facts = facts.get(
-                event.event_id,
+            original = (
                 event.facts
                 if event.facts.fields
                 else ResolvedEventFacts(
                     fields={"price": ResolvedFact(reason="legacy_price_pending")}
-                ),
+                )
+            )
+            event.facts = (
+                merge_event_facts(original, facts[event.event_id])
+                if event.event_id in facts
+                else original
             )
             if event.facts.context and event.facts.context != event_fingerprint(event):
                 event.facts = ResolvedEventFacts(

@@ -107,3 +107,56 @@ The final fix pass passed **121 tests**, Ruff formatting/lint, and mypy (35 sour
 Post-fix live verification rechecked one PCA and one HOD event through the production enrichment service with a shared four-call / $0.50 reservation cap. Both Responses and Decisions succeeded: two calls to each endpoint, reserved estimate $0.0252577. Accepted facts include HOD B–Intermediate point-by consent and PCA group sign-off requirements. The generated snapshot retains 89 listings with accepted rule facts for two events; all other rule claims remain unverified or held. The user's `.env` was not modified.
 
 Additional conservative limitation observed: a spelled-out threshold such as “four days” remains visible in the quoted requirement, but the numeric threshold validator currently expects digits, so its numeric filter signal may be withheld. This is a follow-up, not converted into a guessed experience level.
+
+## Useful normalization and schedule cleanup — current verification
+
+This section supersedes earlier implementation limitations where explicitly noted.
+
+- Additive SQLite schema version 3 introduces typed fact/check state, reusable policy versions/bindings, durable extraction/corroboration artifacts, job leases, retry state, and a persistent fairness cursor. The real version-2 database was backed up to the ignored `.cache/pre-facts-v3-backup.sqlite3` before migration. All **93 retained event IDs** remained unchanged; **89 events** are upcoming.
+- **162 offline tests pass**, with Ruff formatting/lint and mypy clean (54 source modules at this stage). Tests cover the observed price categories, thresholds written as words, separate group/date conditions, explicit policy binding, staged extraction reuse after budget exhaustion, queue fencing/retry/fairness, readonly status, mobile cards, chips, and calendar parity.
+- The live verification invocation obeyed a **ten-call / $2 reservation cap**: ten Responses attempts, estimated reserved $0.0717534, no successful extraction responses. The provider returned BadRequest for the new schema. Local diagnosis identified an arbitrary `offered_groups` mapping, which strict Responses schemas cannot represent. This was replaced with fixed name/quote items and a failing-then-passing SDK strict-schema regression. HTTP 400/permission/model-access failures are blocked rather than repeatedly retried.
+- **No further paid attempts were made after reaching that session cap. The corrected new extraction schema is not yet live-verified.** Existing earlier Responses/Decisions success does not establish that this new pipeline has passed live validation. Shared-policy live extraction/reuse also remains unverified; offline boundary tests cover it.
+- The three known misleading prices (Turn8 passenger fee $25; ADOPT vehicle value $50,000; Fast In Fast Out discount $75) are withheld from current entry-price display. Pending legacy prices are deliberately not grandfathered as correct. The current local queue is visibly pending, not a claimed completed normalization pass.
+- Source distribution and wheel built and installed into an isolated environment; the installed CLI exposes enrichment-only/status/retry modes. Offline dashboard rendering produced 89 desktop rows and 89 mobile cards; its calendar download parsed back to the same 89 event entries.
+- Desktop table starts near 513px; at 360px mobile width the first event card starts near **356px**, versus roughly 1,154px before the cleanup. The first registration action is in the initial viewport. No horizontal page overflow occurred.
+- Removed the descriptive subheading and eyebrow, repeated generic row-level verification text, duplicate shared passing statements, and canned “See fee details.” Secondary filters collapse on mobile; active chips and a shared selection function drive desktop/cards/calendar.
+
+### Current operational limits
+
+- Queue/model output is deliberately conservative: pending or unavailable work does not become “not stated,” and no private `.env` contents are included in artifacts.
+- Migration can reduce displayed prices until validated offers are available. Do not reset the event database to work around pending fields.
+- Group policy reuse requires event linkage and offered-group evidence. General policies do not establish seats, registration state, price, or event sound limits.
+- The shared call cap can stop between extraction and corroboration; successful extraction remains durable and reused on a later run.
+- The corrected live schema and live policy-reuse sample require a later explicitly bounded verification session. This limitation is not concealed behind passing fake-client tests.
+
+### Independent normalization review and final fix pass
+
+No critical issues were reported. The review found and regression-tested fixes for:
+
+- An enrichment detail-page absence overwriting a supported listing-card price: resolution now preserves independently sourced facts outside that check's document set, including during repository reload.
+- Speed Ventures accepting the first dollar amount anywhere in a card: extraction now uses only the observed dedicated date/standalone-price column; passenger chips are not entry evidence.
+- Losing “Starting at” semantics: published floors retain a **From** prefix.
+- Explicit review retries replaying cached held Decisions verdicts: classification cache is bypassed while successful extraction remains reusable.
+- Obsolete semantic-version jobs consuming budget: these are superseded before claiming current work.
+- Group-check budget pauses blocking a deterministically labeled driver-entry price: the independent supported price publishes while the event remains partly processed.
+
+Final offline evidence: **169 tests pass**, Ruff formatting/lint clean, mypy clean (54 source modules), wheel/sdist rebuilt. An additional field-specific content-change regression proves a changed listing invalidates its price without clearing unrelated sound facts. No additional paid call was made during the fix pass. Corrected-schema live API verification and live shared-policy reuse remain pending. The implementation plan's release-verification step stays incomplete for this reason.
+
+#### Deferred review items
+
+1. Generic policy bindings store a descriptive link locator rather than the exact anchor quote; actual linked-document retrieval remains the underlying binding evidence.
+2. Automatic policy season/region/venue and group-alias extraction are not yet populated; production inheritance remains restricted to explicit event links and offered-group evidence.
+3. Old same-configuration completed job history is not yet pruned; obsolete semantic-version jobs are now superseded.
+4. The diagnostic published-price count omits discovery-only facts, and expanded coverage diagnostics currently render raw JSON.
+5. Number-word thresholds without a supported comparator phrase may still be withheld; explicit “at least four” / “minimum four” thresholds work.
+6. Generic helper fallback URLs can remain placeholders in rare provenance records; known invalid-price regressions stay unpublished.
+7. JS compressed summaries count consent while Python summaries also count passing areas. Both preserve the underlying distinct group/filter/export logic.
+
+#### Execution decisions
+
+- Continued in the clean dedicated `feat/initial-tracker` checkout. Cost: integration/publication remains a later user decision.
+- Adjacent helper tasks 2/3 and policy/queue tasks 4/5 share atomic commits while their tests remain separate. Cost: selective task rollback needs a selective patch.
+- Fenced stage artifacts retain durable proposals/accepted results; local projections rebuild afterward rather than publishing from network handlers outside the lease transaction. Cost: additional local projection work.
+- Per-group corroboration slices persist in content-keyed cache beneath a classification stage, rather than one SQL job per question. Cost: queue diagnostics are stage-level rather than per question.
+- Stopped paid verification at ten attempts even though the corrected schema was not yet live-checked. Cost: a later real API run can reveal additional provider-format issues. Earlier API success and offline fake-client tests are not substituted as proof.
+- Packaging/migration/render checks omitted from the review were completed separately. Cost: untested operating systems/browser engines and restricted sources can still differ.

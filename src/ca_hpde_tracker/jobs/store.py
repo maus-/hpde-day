@@ -184,6 +184,8 @@ class JobStore:
                 ):
                     continue
                 job.status = "pending"
+                if job.kind == "corroborate_fields":
+                    job.inputs["force_classification"] = True
                 job.attempts = 0
                 job.reason = ""
                 db.execute(
