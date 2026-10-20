@@ -1,14 +1,22 @@
 from datetime import date
 
 
-def test_default_and_instruction_only(event_factory):
+def test_default_and_point_by_filter(event_factory):
     from ca_hpde_tracker.filters import FilterSpec, select_events
+    from ca_hpde_tracker.models import RulesReport, DrivingGroup
 
-    events = [event_factory(instruction_available=x) for x in [True, False, None]]
+    events = [
+        event_factory(
+            rules=RulesReport(status="verified", groups=[DrivingGroup(name="Group", point_by=x)])
+        )
+        for x in ["required", "not_required", "unknown"]
+    ]
     assert len(select_events(events, FilterSpec(), today=date(2026, 10, 19))) == 3
-    assert len(select_events(events, FilterSpec(novice_only=True), today=date(2026, 10, 19))) == 1
-    advanced = event_factory(novice_friendly=False, instruction_available=True)
-    assert not select_events([advanced], FilterSpec(novice_only=True), today=date(2026, 10, 19))
+    assert (
+        len(select_events(events, FilterSpec(point_by="required"), today=date(2026, 10, 19))) == 1
+    )
+    legacy = event_factory(novice_friendly=True, instruction_available=True)
+    assert not select_events([legacy], FilterSpec(point_by="required"), today=date(2026, 10, 19))
 
 
 def test_sound_and_mixed_weekend(event_factory):

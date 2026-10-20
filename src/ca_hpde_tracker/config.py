@@ -26,6 +26,16 @@ class Settings(Model):
     llm_budget_usd: float = Field(default=2, ge=0)
     input_price: float | None = Field(default=None, ge=0)
     output_price: float | None = Field(default=None, ge=0)
+    discovery_llm_max_calls: int = Field(default=2, ge=0)
+    enrichment_max_events: int = Field(default=10, ge=0)
+    rules_max_links: int = Field(default=2, ge=0, le=5)
+    rules_model: str = "gpt-6-luna"
+    rules_input_price: float | None = Field(default=None, ge=0)
+    rules_output_price: float | None = Field(default=None, ge=0)
+    decisions_enabled: bool = True
+    decisions_model: str = "gpt-6-luna"
+    decisions_input_price: float = Field(default=0.1, ge=0)
+    decisions_min_confidence: float = Field(default=0.85, ge=0, le=1)
 
     @classmethod
     def from_env(cls) -> "Settings":

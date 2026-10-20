@@ -113,9 +113,6 @@ class MotorsportReg(Source):
     def search_url(self, page: int) -> str:
         return "https://www.motorsportreg.com/api/calendar/events/?" + urlencode(
             dict(
-                lat=33.565,
-                lng=-117.727,
-                radius=500,
                 types="hpde-driver-school,open-track-day",
                 country="US",
                 region="CA",

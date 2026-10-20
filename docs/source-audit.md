@@ -18,7 +18,7 @@ Official `https://platform.openai.com/docs/models/gpt-4.1-mini` confirms image i
 
 ## Verified extraction structures
 
-- MSR's public calendar JavaScript `BRzdx3Y3.js` advertises `/api/calendar/events/` with `lat,lng,radius,types,region,country,page,pageSize`. The `types` parameter takes **slugs**, not UUIDs. Verified `hpde-driver-school,open-track-day` returns 89 search records for 33.565/-117.727, 500 miles, CA/US. Local type/venue validation remains mandatory. Public details provide schema.org Event JSON-LD.
+- MSR's public calendar JavaScript `BRzdx3Y3.js` advertises `/api/calendar/events/`. The `types` parameter takes **slugs**, not UUIDs. The current statewide query uses `types=hpde-driver-school,open-track-day`, `country=US`, `region=CA`, `page`, and `pageSize`, with no origin coordinates or radius. An October 19 probe returned HTTP 200 and 85 California records. Local type/venue validation remains mandatory. Public details provide schema.org Event JSON-LD.
 - Speed Ventures: `a.absolutelink` parent cards with `h4` and nowrap date spans.
 - Speed District: `.sd-event-card` registration cards on `/events/`; annual table is supported as a parser fallback.
 - SpeedSF: `.ssf-card` with dated `.ssf-card-date`, venue heading, HPDE event components, and MSR registration links. Explicit year is in the document title; discover the current schedule URL from the homepage.
@@ -27,3 +27,11 @@ Official `https://platform.openai.com/docs/models/gpt-4.1-mini` confirms image i
 - ClubRegistration: no public searchable index was located. Home redirects to login; known public signUp links can expose event tables but past/deleted events return “Event not found.” Configure `CA_HPDE_CLUB_URLS` with public links for the requested PCA/POC chapters. This is a documented discovery limitation, not complete club coverage.
 
 Raw public-response fixtures are saved with retrieval URL/time metadata under `tests/fixtures/live`. Test-only synthetic club data is explicitly inline in its unit test and is never loaded by runtime code.
+
+## Rules enrichment and Decisions
+
+Official Decisions guide: https://developers.openai.com/api/docs/guides/decisions (checked 2026-10-19). Public beta, `POST /v1/decisions`, `gpt-6-luna`, Python SDK >=3.26.0. Supports independent typed questions on shared text/image evidence. Decisions pricing is $0.10 per million input tokens with no output/cache charge; Responses pricing is separate.
+
+Official Luna model reference: https://developers.openai.com/api/docs/models/gpt-6-luna. Supports Responses structured outputs and image input. Used with low reasoning effort for quoted group-rule extraction. The project uses the shared per-run budget for both endpoints.
+
+Live verification exposed a semantic extraction error: a vehicle requirement was categorized as no prior experience, and mandatory meetings as prior experience. Decisions rejected these claims. The implementation now checks individual fields independently and preserves rejected proposals only in collapsed technical evidence; valid passing facts can survive an unrelated rejected requirement.

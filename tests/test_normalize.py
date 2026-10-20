@@ -10,7 +10,8 @@ def test_normalizes_organizer_and_requires_instruction_evidence(candidate_factor
     assert isinstance(result, Event)
     assert result.organizer == "Hooked On Driving"
     assert result.layout_id == "thunderhill-east"
-    assert result.instruction_available is None
+    assert result.rules.status == "unverified"
+    assert "instruction_available" not in result.model_dump()
 
 
 def test_ambiguous_dates_and_event_type_go_to_review(candidate_factory):

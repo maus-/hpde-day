@@ -57,10 +57,6 @@ def normalize(candidate: CandidateEvent, *, today: date) -> Event | ReviewItem:
                 "end_date",
             }
         )
-        evidence_fields = {e.field for e in candidate.evidence}
-        for field in ("instruction_available", "novice_friendly"):
-            if field not in evidence_fields:
-                data[field] = None
         layout = venue.layout_id
         config = venue.track_config
         if "thunderhill" in candidate.venue.lower() and re.search(

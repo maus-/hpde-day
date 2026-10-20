@@ -12,17 +12,16 @@ def fixture(name):
     return FetchDocument(**meta, content=(path / f"{name}.html").read_bytes())
 
 
-def test_speed_ventures_real_cards_and_coaching_conflict():
+def test_speed_ventures_real_cards_without_driver_grading():
     from ca_hpde_tracker.sources.speed_ventures import SpeedVentures
 
     result = SpeedVentures().parse_document(fixture("sv"))
     assert len(result.candidates) == 7
     halloween = next(e for e in result.candidates if e.start_date == "2026-10-31")
-    assert halloween.instruction_available is True
+    assert "instruction_available" not in halloween.model_dump()
     assert halloween.price_usd == 340
     sunday = next(e for e in result.candidates if e.start_date == "2026-12-06")
-    assert sunday.instruction_available is None
-    assert "conflict" in sunday.notes.lower()
+    assert "novice_friendly" not in sunday.model_dump()
 
 
 def test_msr_real_json_scoped_to_eligible_california_venues():
@@ -33,7 +32,7 @@ def test_msr_real_json_scoped_to_eligible_california_venues():
     assert result.candidates
     assert all(e.event_type in {"HPDE", "Open Track"} for e in result.candidates)
     assert all("motorsportreg.com/events/" in e.registration_url for e in result.candidates)
-    assert "radius=500" in source.search_url(1)
+    assert "region=CA" in source.search_url(1)
     assert "hpde-driver-school" in source.search_url(1)
 
 
@@ -117,7 +116,7 @@ def test_club_public_event_scope():
         content=b"""<h1>Drivers Clinic</h1><table><tr><td>Hosted by</td><td>Orange Coast Region PCA</td></tr><tr><td>Location</td><td>Streets of Willow</td></tr><tr><td>Event Dates</td><td>11/21/26 - 11/22/26</td></tr><tr><td>Description</td><td>HPDE with novice classroom instruction</td></tr></table>""",
     )
     result = ClubRegistration().parse_document(doc)
-    assert result.candidates[0].instruction_available is True
+    assert result.candidates[0].organizer == "Orange Coast Region PCA"
     assert result.candidates[0].end_date == "2026-11-22"
 
 
@@ -137,7 +136,7 @@ def test_speed_ventures_details_single_and_multiday():
     from ca_hpde_tracker.sources.speed_ventures import SpeedVentures
 
     single = SpeedVentures().parse_document(fixture("sv-detail")).candidates[0]
-    assert single.instruction_available is True
+    assert single.price_usd == 340
     assert single.track_config
     multi = SpeedVentures().parse_document(fixture("sv-multi")).candidates[0]
     assert multi.start_date == "2026-10-24"
@@ -166,8 +165,8 @@ def test_advanced_only_instruction_not_novice_coaching():
         "2026-11-07",
         "2026-11-07",
     )
-    assert data["novice_friendly"] is False
-    assert data.get("instruction_available") is not True
+    assert "novice_friendly" not in data
+    assert "instruction_available" not in data
 
 
 async def test_detail_failure_preserves_complete_discovery(candidate_factory, tmp_path):

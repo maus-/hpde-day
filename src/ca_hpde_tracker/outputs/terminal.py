@@ -5,7 +5,7 @@ from rich.table import Table
 from rich.text import Text
 
 from ..models import Event, SourceHealth
-from ..venues import match_venue
+from ..rules import rules_brief
 
 
 def render_terminal(
@@ -16,25 +16,12 @@ def render_terminal(
         "Dates",
         "Track / layout",
         "Organizer",
-        "Instruction",
+        "Passing / requirements",
         "Sound / price",
         "Registration",
     ):
         table.add_column(column)
     for event in events:
-        instruction = (
-            "Available"
-            if event.instruction_available is True
-            else "Not offered"
-            if event.instruction_available is False
-            else "Unknown"
-        )
-        venue = match_venue(event.track_canonical, event.track_config)
-        travel = (
-            f"\n~{venue.miles} mi · {venue.hours} h\nRun-off: {venue.safety_rating}"
-            if venue
-            else ""
-        )
         dates = f"{event.start_date:%Y-%m-%d}" + (
             f" → {event.end_date:%m-%d}" if event.end_date != event.start_date else ""
         )
@@ -42,19 +29,20 @@ def render_terminal(
             event.registration_status
             + (" · stale" if event.stale else "")
             + (" · unconfirmed" if event.unconfirmed else "")
+            + (" · source conflict" if event.conflicts else "")
         )
         link = event.registration_url or event.details_url
         status = Text(state, style="link " + link if link else "")
         table.add_row(
             Text(dates + "\n" + event.day_label),
             Text(
-                f"{event.track_canonical}\n{event.track_config or 'Layout unknown'} · {event.region}{travel}",
+                f"{event.track_canonical}\n{event.track_config or 'Layout unknown'} · {event.region}",
                 style="cyan" if event.region == "SoCal" else "magenta",
             ),
             Text(event.organizer + ("\nPCA / POC" if event.porsche_specific else "")),
             Text(
-                instruction + ("\n" + event.group_availability if event.group_availability else ""),
-                style="green" if event.instruction_available else "yellow",
+                rules_brief(event.rules),
+                style="cyan" if event.rules.groups else "dim",
             ),
             Text(
                 f"{event.sound_limit_db if event.sound_limit_db is not None else 'Unknown'} dB\n{'$' + str(event.price_usd) if event.price_usd is not None else 'Price unknown'}"
@@ -63,14 +51,13 @@ def render_terminal(
         )
     console.print(table)
     console.print(
-        f"{len(events)} matching events. Instruction offered does not guarantee a novice seat."
+        f"{len(events)} matching events. Rule filters describe published groups, not driver suitability."
     )
     for event in events:
-        details = " | ".join(
-            n for n in [event.novice_details, event.price_notes, event.notes, *event.conflicts] if n
-        )
-        if details:
-            console.print(Text(f"{event.start_date} · {event.organizer}: {details}"))
+        if event.price_notes:
+            console.print(Text(f"{event.start_date} · {event.organizer}: {event.price_notes}"))
+        for conflict in event.conflicts:
+            console.print(Text(f"Source conflict: {conflict.replace('_', ' ')}", style="yellow"))
         if event.registration_url or event.details_url:
             console.print(Text(event.registration_url or event.details_url or ""))
     for source in health:

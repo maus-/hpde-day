@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo
 
 from pydantic import Field, field_validator
 
-from .models import Event, Model
+from .models import DrivingGroup, Event, Model, PointBy, PassingZones, RequirementKind
 from .normalize import organizer_name
 
 
@@ -17,7 +17,9 @@ class FilterSpec(Model):
     region: Literal["all", "socal", "norcal"] = "all"
     tracks: list[str] = Field(default_factory=list)
     organizers: list[str] = Field(default_factory=list)
-    novice_only: bool = False
+    point_by: Literal["all"] | PointBy = "all"
+    passing_zones: Literal["all"] | PassingZones = "all"
+    requirement: Literal["all", "unknown"] | RequirementKind = "all"
     porsche_only: bool = False
     hide_strict_sound: bool = False
     days: Literal["all", "weekend", "weekday"] = "all"
@@ -27,6 +29,40 @@ class FilterSpec(Model):
     @classmethod
     def canonical_organizers(cls, values: list[str]) -> list[str]:
         return list(dict.fromkeys(organizer_name(value) for value in values))
+
+
+def has_rule_filters(filters: FilterSpec) -> bool:
+    return any(
+        value != "all" for value in (filters.point_by, filters.passing_zones, filters.requirement)
+    )
+
+
+def matching_groups(
+    event: Event, filters: FilterSpec, *, today: date | None = None
+) -> list[DrivingGroup]:
+    groups = event.rules.groups or [DrivingGroup(name="Rules unverified", scope="event")]
+    return [
+        group
+        for group in groups
+        if (
+            not group.applies_on
+            or any(
+                (today is None or day >= today)
+                and (
+                    filters.days == "all"
+                    or (day.weekday() >= 5 if filters.days == "weekend" else day.weekday() < 5)
+                )
+                for day in group.applies_on
+            )
+        )
+        if (filters.point_by == "all" or group.point_by == filters.point_by)
+        and (filters.passing_zones == "all" or group.passing_zones == filters.passing_zones)
+        and (
+            filters.requirement == "all"
+            or (filters.requirement == "unknown" and not group.requirements)
+            or any(r.kind == filters.requirement for r in group.requirements)
+        )
+    ]
 
 
 def select_events(
@@ -44,9 +80,7 @@ def select_events(
         track = f"{e.track_canonical} {e.track_config or ''} {e.layout_id or ''}".lower()
         if filters.tracks and not any(t.lower() in track for t in filters.tracks):
             continue
-        if filters.novice_only and (
-            e.instruction_available is not True or e.novice_friendly is False
-        ):
+        if has_rule_filters(filters) and not matching_groups(e, filters, today=today):
             continue
         if filters.porsche_only and not e.porsche_specific:
             continue

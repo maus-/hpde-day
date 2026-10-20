@@ -9,6 +9,7 @@ from ..filters import FilterSpec, select_events
 from ..models import ScheduleSnapshot
 from ..normalize import organizer_name
 from ..venues import match_venue
+from ..rules import group_brief, rules_brief
 from .calendar import build_calendar
 
 
@@ -26,7 +27,10 @@ def write_dashboard(
         data["calendar_event"] = component.to_ical().decode("utf-8")
         data["day_label"] = event.day_label
         venue = match_venue(event.track_canonical, event.track_config)
-        data["travel"] = venue.model_dump(mode="json") if venue else None
+        data["venue_info"] = venue.model_dump(mode="json") if venue else None
+        data["rules_brief"] = rules_brief(event.rules)
+        for group_data, group in zip(data["rules"]["groups"], event.rules.groups, strict=True):
+            group_data["brief"] = group_brief(group)
         events.append(data)
     payload = {
         "events": events,
@@ -35,6 +39,7 @@ def write_dashboard(
         "today": today.isoformat(),
         "generated_at": snapshot.generated_at.isoformat(),
         "review_count": len(snapshot.reviews),
+        "ai_usage": snapshot.ai_usage,
         "calendar_header": build_calendar([], generated_at=snapshot.generated_at)
         .to_ical()
         .decode("utf-8")

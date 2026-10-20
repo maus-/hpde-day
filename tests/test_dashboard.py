@@ -4,7 +4,7 @@ import pytest
 from playwright.sync_api import sync_playwright
 
 from ca_hpde_tracker.filters import FilterSpec, select_events
-from ca_hpde_tracker.models import ScheduleSnapshot
+from ca_hpde_tracker.models import DrivingGroup, DriverRequirement, RulesReport, ScheduleSnapshot
 
 
 @pytest.fixture(scope="module")
@@ -21,7 +21,9 @@ def test_dashboard_offline_filters_safe_content_mobile(tmp_path, event_factory, 
     events = [
         event_factory(
             event_id="one",
-            instruction_available=True,
+            rules=RulesReport(
+                status="verified", groups=[DrivingGroup(name="Green", point_by="required")]
+            ),
             price_usd=300,
             title="</script><script>window.pwned=true</script>",
             group_availability="Novice group sold out",
@@ -31,7 +33,6 @@ def test_dashboard_offline_filters_safe_content_mobile(tmp_path, event_factory, 
             region="SoCal",
             track_canonical="Buttonwillow Raceway Park",
             layout_id="buttonwillow-circuit",
-            instruction_available=None,
             sound_limit_db=92,
             price_usd=200,
         ),
@@ -39,7 +40,7 @@ def test_dashboard_offline_filters_safe_content_mobile(tmp_path, event_factory, 
     path = tmp_path / "schedule.html"
     write_dashboard(
         ScheduleSnapshot(events=events, usable=True),
-        FilterSpec(novice_only=True),
+        FilterSpec(point_by="required"),
         path,
         today=date(2026, 10, 19),
     )
@@ -79,12 +80,20 @@ def test_browser_python_filter_parity(tmp_path, event_factory, browser):
                 "Porsche Owners Club",
             ][i],
             start_date=date(2026, 11, 6),
-            instruction_available=novice,
+            rules=RulesReport(
+                status="verified", groups=[DrivingGroup(name="Group", point_by=point_by)]
+            ),
             sound_limit_db=db,
             porsche_specific=i % 2 == 0,
         )
-        for i, (novice, db) in enumerate(
-            [(True, 90), (False, 92), (None, 103), (True, None), (True, 105)]
+        for i, (point_by, db) in enumerate(
+            [
+                ("required", 90),
+                ("not_required", 92),
+                ("unknown", 103),
+                ("required", None),
+                ("required", 105),
+            ]
         )
     ]
     path = tmp_path / "schedule.html"
@@ -93,7 +102,10 @@ def test_browser_python_filter_parity(tmp_path, event_factory, browser):
     page.goto(path.as_uri())
     filters = [
         FilterSpec(),
-        FilterSpec(novice_only=True),
+        FilterSpec(point_by="required"),
+        FilterSpec(point_by="unknown"),
+        FilterSpec(passing_zones="unknown"),
+        FilterSpec(requirement="unknown"),
         FilterSpec(hide_strict_sound=True),
         FilterSpec(days="weekday"),
         FilterSpec(days="weekend"),
@@ -143,7 +155,9 @@ def test_organizer_selection_and_download_match_visible_rows_and_cli(
             event_id="sf",
             organizer="SpeedSF",
             region="SoCal",
-            instruction_available=True,
+            rules=RulesReport(
+                status="verified", groups=[DrivingGroup(name="Green", point_by="required")]
+            ),
             title="Café 🚘; track, school\\club\n" * 12,
             notes="Line one\nEND:VEVENT\nBEGIN:VEVENT\nSUMMARY:Not another event",
             registration_url="https://example.com/register?event=1&group=novice",
@@ -152,16 +166,21 @@ def test_organizer_selection_and_download_match_visible_rows_and_cli(
             event_id="sdc",
             organizer="SoCal Drivers Club",
             region="SoCal",
-            instruction_available=True,
+            rules=RulesReport(
+                status="verified", groups=[DrivingGroup(name="Green", point_by="required")]
+            ),
             start_date=date(2026, 12, 31),
             end_date=date(2027, 1, 1),
         ),
         event_factory(
-            event_id="sv", organizer="Speed Ventures", region="SoCal", instruction_available=True
+            event_id="sv",
+            organizer="Speed Ventures",
+            region="SoCal",
+            rules=RulesReport(
+                status="verified", groups=[DrivingGroup(name="Green", point_by="required")]
+            ),
         ),
-        event_factory(
-            event_id="sd", organizer="Speed District", region="NorCal", instruction_available=None
-        ),
+        event_factory(event_id="sd", organizer="Speed District", region="NorCal"),
         event_factory(event_id="pca", organizer="PCA - Orange Coast", porsche_specific=True),
         event_factory(event_id="poc", organizer="Porsche Owners Club", porsche_specific=True),
     ]
@@ -178,7 +197,7 @@ def test_organizer_selection_and_download_match_visible_rows_and_cli(
     page.locator("#organizer-filter summary").click()
     page.locator('#organizers input[value="SpeedSF"]').check()
     page.locator('#organizers input[value="SoCal Drivers Club"]').check()
-    page.locator("#novice").check()
+    page.locator("#point-by").select_option("required")
     page.locator("#region").select_option("socal")
     assert page.locator("tbody tr").evaluate_all("rows => rows.map(row => row.dataset.id)") == [
         "sf",
@@ -211,4 +230,59 @@ def test_organizer_selection_and_download_match_visible_rows_and_cli(
     page.set_viewport_size({"width": 360, "height": 900})
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
     assert not errors
+    page.close()
+
+
+def test_mixed_group_filters_and_readable_details(tmp_path, event_factory, browser):
+    from datetime import UTC, datetime
+    from ca_hpde_tracker.outputs.html import write_dashboard
+
+    event = event_factory(
+        rules=RulesReport(
+            status="verified",
+            checked_at=datetime(2026, 10, 19, 19, 57, tzinfo=UTC),
+            groups=[
+                DrivingGroup(
+                    name="Green",
+                    point_by="required",
+                    passing_zones="straights",
+                    requirements=[
+                        DriverRequirement(
+                            kind="prior_experience", text="Prior track experience required"
+                        )
+                    ],
+                ),
+                DrivingGroup(
+                    name="Blue",
+                    point_by="not_required",
+                    requirements=[
+                        DriverRequirement(
+                            kind="no_prior_experience", text="No prior experience required"
+                        )
+                    ],
+                ),
+            ],
+        )
+    )
+    path = tmp_path / "schedule.html"
+    write_dashboard(ScheduleSnapshot(events=[event]), FilterSpec(), path, today=date(2026, 10, 19))
+    page = browser.new_page(offline=True)
+    page.goto(path.as_uri())
+    assert "ALISO VIEJO" not in page.locator("body").inner_text()
+    assert "run-off" not in page.locator("body").inner_text().lower()
+    page.locator("#point-by").select_option("required")
+    page.locator("#requirement").select_option("no_prior_experience")
+    assert page.locator("tbody tr").count() == 0
+    page.locator("#requirement").select_option("prior_experience")
+    assert page.locator("tbody tr").count() == 1
+    page.locator(".event-detail > summary").click()
+    assert "Green · matches filters" in page.locator("tbody").inner_text()
+    assert "Prior track experience required" in page.locator("tbody").inner_text()
+    assert not page.locator("pre").is_visible()
+    assert "2026-10-19T" not in page.locator("tbody").inner_text()
+    page.locator(".event-detail > .sources-detail > summary").click()
+    assert "Rules checked Oct 19, 2026" in page.locator("tbody").inner_text()
+    assert not page.locator("pre").is_visible()
+    page.get_by_text("Raw extraction (technical)", exact=True).click()
+    assert page.locator("pre").is_visible()
     page.close()

@@ -5,7 +5,7 @@ import pytest
 from bs4 import BeautifulSoup
 from icalendar import Calendar
 
-from ca_hpde_tracker.models import ScheduleSnapshot, SourceHealth
+from ca_hpde_tracker.models import DrivingGroup, RulesReport, ScheduleSnapshot, SourceHealth
 
 
 def test_cli_filtered_export_keeps_all_html_events(tmp_path, monkeypatch, event_factory):
@@ -15,8 +15,13 @@ def test_cli_filtered_export_keeps_all_html_events(tmp_path, monkeypatch, event_
         return ScheduleSnapshot(
             usable=True,
             events=[
-                event_factory(region="SoCal", instruction_available=True),
-                event_factory(instruction_available=None),
+                event_factory(
+                    region="SoCal",
+                    rules=RulesReport(
+                        status="verified", groups=[DrivingGroup(name="Green", point_by="required")]
+                    ),
+                ),
+                event_factory(),
             ],
         )
 
@@ -27,7 +32,8 @@ def test_cli_filtered_export_keeps_all_html_events(tmp_path, monkeypatch, event_
             [
                 "--region",
                 "socal",
-                "--novice",
+                "--point-by",
+                "required",
                 "--export-ics",
                 "--output-dir",
                 str(tmp_path),
@@ -40,7 +46,7 @@ def test_cli_filtered_export_keeps_all_html_events(tmp_path, monkeypatch, event_
     document = BeautifulSoup((tmp_path / "schedule.html").read_text(), "html.parser")
     payload = json.loads(document.select_one("#schedule-data").string)
     assert len(payload["events"]) == 2
-    assert payload["initial"]["novice_only"] is True
+    assert payload["initial"]["point_by"] == "required"
     assert (
         len(Calendar.from_ical((tmp_path / "hpde_california.ics").read_bytes()).walk("VEVENT")) == 1
     )

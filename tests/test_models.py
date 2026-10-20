@@ -21,8 +21,8 @@ def test_unknown_is_not_false_or_open():
     from ca_hpde_tracker.models import Event
 
     event = Event(**event_data(registration_url="https://example.com/register"))
-    assert event.novice_friendly is None
-    assert event.instruction_available is None
+    assert event.rules.status == "unverified"
+    assert event.rules.groups == []
     assert event.registration_status == "Unknown"
     assert event.day_label == "Sat–Sun"
 

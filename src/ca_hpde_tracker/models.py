@@ -38,9 +38,6 @@ class EventFacts(Model):
     title: str
     organizer: str
     track_config: str | None = None
-    novice_friendly: bool | None = None
-    instruction_available: bool | None = None
-    novice_details: str = ""
     group_availability: str = ""
     sound_limit_db: int | None = Field(default=None, ge=50, le=150)
     price_usd: Decimal | None = Field(default=None, ge=0)
@@ -52,6 +49,19 @@ class EventFacts(Model):
     cancelled: bool = False
     notes: str = ""
     observed_at: datetime = Field(default_factory=utcnow)
+
+    @model_validator(mode="before")
+    @classmethod
+    def read_legacy_records(cls, data: Any) -> Any:
+        if isinstance(data, dict):
+            legacy = {"novice_friendly", "instruction_available", "novice_details"}
+            data = {k: v for k, v in data.items() if k not in legacy}
+            data["evidence"] = [
+                e
+                for e in data.get("evidence", [])
+                if (e.get("field") if isinstance(e, dict) else e.field) not in legacy
+            ]
+        return data
 
     @field_validator("registration_url", "details_url")
     @classmethod
@@ -69,7 +79,53 @@ class CandidateEvent(EventFacts):
     authority: int = Field(default=1, ge=0, le=3)
 
 
+PointBy = Literal["required", "not_required", "unknown"]
+PassingZones = Literal["straights", "designated", "anywhere", "unknown"]
+RequirementKind = Literal[
+    "no_prior_experience",
+    "prior_experience",
+    "minimum_track_days",
+    "solo_signoff",
+    "instructor",
+    "organizer_approval",
+]
+
+
+class DriverRequirement(Model):
+    kind: RequirementKind
+    text: str = Field(min_length=1, max_length=600)
+    minimum_track_days: int | None = Field(default=None, ge=0)
+
+
+class DrivingGroup(Model):
+    name: str = Field(min_length=1, max_length=160)
+    scope: Literal["event", "group"] = "group"
+    point_by: PointBy = "unknown"
+    passing_zones: PassingZones = "unknown"
+    requirements: list[DriverRequirement] = Field(default_factory=list)
+    coaching: str = ""
+    availability: str = ""
+    applies_on: list[date] = Field(default_factory=list)
+    evidence: list[Evidence] = Field(default_factory=list)
+
+
+class RulesReport(Model):
+    schema_version: str = ""
+    policy_key: str = ""
+    retryable: bool = False
+    status: Literal["unverified", "verified", "partial", "not_found"] = "unverified"
+    groups: list[DrivingGroup] = Field(default_factory=list)
+    checked_at: datetime | None = None
+    event_fingerprint: str = ""
+    documents: dict[str, str] = Field(default_factory=dict)
+    warnings: list[str] = Field(default_factory=list)
+    verification: str = ""
+    decision_answers: list[dict[str, Any]] = Field(default_factory=list)
+    held_groups: list[DrivingGroup] = Field(default_factory=list)
+
+
 class Event(EventFacts):
+    rules: RulesReport = Field(default_factory=RulesReport)
     event_id: str = Field(default_factory=lambda: str(uuid4()))
     start_date: date
     end_date: date
@@ -121,3 +177,4 @@ class ScheduleSnapshot(Model):
     reviews: list[ReviewItem] = Field(default_factory=list)
     generated_at: datetime = Field(default_factory=utcnow)
     usable: bool = False
+    ai_usage: dict[str, Any] = Field(default_factory=dict)

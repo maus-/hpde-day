@@ -10,10 +10,6 @@ class VenueMatch(Model):
     region: Region
     layout_id: str | None = None
     track_config: str | None = None
-    miles: int
-    hours: str
-    safety_rating: str = "Unknown"
-    safety_notes: str = "No independently verified beginner run-off assessment; ask the organizer."
     reference: str
 
 
@@ -21,43 +17,31 @@ CATALOG = {
     "buttonwillow": VenueMatch(
         track_canonical="Buttonwillow Raceway Park",
         region="SoCal",
-        miles=205,
-        hours="3.5–5",
         reference="https://buttonwillowraceway.com/track-info/",
     ),
     "willow": VenueMatch(
         track_canonical="Willow Springs International Raceway",
         region="SoCal",
-        miles=150,
-        hours="2.5–4",
         reference="https://www.willowspringsraceway.com/",
     ),
     "chuckwalla": VenueMatch(
         track_canonical="Chuckwalla Valley Raceway",
         region="SoCal",
-        miles=185,
-        hours="3–4",
         reference="https://chuckwallavalleyraceway.com/",
     ),
     "laguna": VenueMatch(
         track_canonical="WeatherTech Raceway Laguna Seca",
         region="NorCal",
-        miles=385,
-        hours="6–8",
         reference="https://www.countyofmonterey.gov/government/government-links/weathertech-raceway",
     ),
     "sonoma": VenueMatch(
         track_canonical="Sonoma Raceway",
         region="NorCal",
-        miles=485,
-        hours="8–10",
         reference="https://www.sonomaraceway.com/",
     ),
     "thunderhill": VenueMatch(
         track_canonical="Thunderhill Raceway Park",
         region="NorCal",
-        miles=565,
-        hours="9–11",
         reference="https://thunderhill.com/",
     ),
 }

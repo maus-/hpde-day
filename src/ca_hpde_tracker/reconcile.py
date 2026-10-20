@@ -72,8 +72,6 @@ def reconcile(existing: Sequence[Event], incoming: Sequence[Event]) -> Reconcili
         for field in [
             "price_usd",
             "sound_limit_db",
-            "novice_friendly",
-            "instruction_available",
             "registration_status",
         ]:
             known = [e for e in group if getattr(e, field) not in (None, "Unknown")]

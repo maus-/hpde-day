@@ -1,10 +1,12 @@
 import sqlite3
+import fcntl
 from collections.abc import Sequence
 from contextlib import contextmanager
 from pathlib import Path
 
-from .models import Event, ReviewItem, SourceHealth, utcnow
+from .models import Event, ReviewItem, RulesReport, SourceHealth, utcnow
 from .reconcile import reconcile
+from .rules import event_fingerprint
 from .sources.base import SourceResult
 
 
@@ -12,17 +14,20 @@ class Repository:
     def __init__(self, path: Path):
         path.parent.mkdir(parents=True, exist_ok=True)
         self.path = path
-        with self.connect() as db:
-            version = db.execute("PRAGMA user_version").fetchone()[0]
-            if version > 1:
-                raise RuntimeError("Database was created by a newer tracker version")
-            db.executescript("""
+        with (path.parent / "schema.lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            with self.connect() as db:
+                version = db.execute("PRAGMA user_version").fetchone()[0]
+                if version > 2:
+                    raise RuntimeError("Database was created by a newer tracker version")
+                db.executescript("""
                 PRAGMA journal_mode=WAL;
                 CREATE TABLE IF NOT EXISTS observations (key TEXT PRIMARY KEY, source TEXT, active INTEGER, payload TEXT);
                 CREATE TABLE IF NOT EXISTS events (id TEXT PRIMARY KEY, payload TEXT);
                 CREATE TABLE IF NOT EXISTS health (source TEXT PRIMARY KEY, payload TEXT);
                 CREATE TABLE IF NOT EXISTS reviews (source TEXT, payload TEXT, UNIQUE(source,payload));
-                PRAGMA user_version=1;
+                CREATE TABLE IF NOT EXISTS rule_reports (event_id TEXT PRIMARY KEY, payload TEXT);
+                PRAGMA user_version=2;
             """)
 
     @contextmanager
@@ -117,6 +122,7 @@ class Repository:
             ]
             for event_id in absorbed:
                 db.execute("DELETE FROM events WHERE id=?", (event_id,))
+                db.execute("DELETE FROM rule_reports WHERE event_id=?", (event_id,))
             for event in events:
                 db.execute(
                     "INSERT OR REPLACE INTO events VALUES (?,?)",
@@ -125,9 +131,27 @@ class Repository:
 
     def list_events(self) -> list[Event]:
         with self.connect() as db:
-            return [
+            events = [
                 Event.model_validate_json(r[0]) for r in db.execute("SELECT payload FROM events")
             ]
+            reports = {
+                row[0]: RulesReport.model_validate_json(row[1])
+                for row in db.execute("SELECT event_id,payload FROM rule_reports")
+            }
+        for event in events:
+            report = reports.get(event.event_id)
+            if report and report.event_fingerprint == event_fingerprint(event):
+                event.rules = report
+        return events
+
+    def save_rules(self, event: Event, report: RulesReport) -> None:
+        if report.event_fingerprint != event_fingerprint(event):
+            raise ValueError("Rule report does not match current event context")
+        with self.connect() as db:
+            db.execute(
+                "INSERT OR REPLACE INTO rule_reports VALUES (?,?)",
+                (event.event_id, report.model_dump_json()),
+            )
 
     def list_health(self) -> list[SourceHealth]:
         with self.connect() as db:

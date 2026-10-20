@@ -30,7 +30,30 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--track", action="append", default=[], help="Track/layout name or ID; repeat for multiple"
     )
     parser.add_argument(
-        "--novice", action="store_true", help="Only explicitly offered novice instruction"
+        "--point-by",
+        choices=["all", "required", "not_required", "unknown"],
+        default="all",
+        help="Published passing consent rules",
+    )
+    parser.add_argument(
+        "--passing-zones",
+        choices=["all", "straights", "designated", "anywhere", "unknown"],
+        default="all",
+    )
+    parser.add_argument(
+        "--requirement",
+        choices=[
+            "all",
+            "unknown",
+            "no_prior_experience",
+            "prior_experience",
+            "minimum_track_days",
+            "solo_signoff",
+            "instructor",
+            "organizer_approval",
+        ],
+        default="all",
+        help="Published entry requirement; must match the same group as passing filters",
     )
     parser.add_argument("--porsche", action="store_true", help="PCA/POC organizers only")
     parser.add_argument(
@@ -63,7 +86,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         filters = FilterSpec(
             region=args.region,
             tracks=args.track,
-            novice_only=args.novice,
+            point_by=args.point_by,
+            passing_zones=args.passing_zones,
+            requirement=args.requirement,
             porsche_only=args.porsche,
             hide_strict_sound=args.hide_strict_sound,
             days=args.days,
@@ -105,6 +130,12 @@ def main(argv: Sequence[str] | None = None) -> int:
                     "generated_at": snapshot.generated_at.isoformat(),
                     "sources": [h.model_dump(mode="json") for h in snapshot.health],
                     "review_items": [r.model_dump(mode="json") for r in snapshot.reviews],
+                    "ai_usage": snapshot.ai_usage,
+                    "rule_warnings": [
+                        {"event_id": e.event_id, "title": e.title, "warnings": e.rules.warnings}
+                        for e in snapshot.events
+                        if e.rules.warnings
+                    ],
                 }
                 (staging / "review.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
                 for path in staging.iterdir():

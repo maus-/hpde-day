@@ -40,3 +40,19 @@ def test_terminal_untrusted_markup_and_unknowns(event_factory):
     )
     assert "[red]test[/red]" in output.getvalue()
     assert "Unknown" in output.getvalue()
+
+
+def test_unverified_terminal_events_keep_urls_and_conflicts(event_factory):
+    from ca_hpde_tracker.outputs.terminal import render_terminal
+
+    output = StringIO()
+    event = event_factory(
+        registration_url="https://example.com/register",
+        conflicts=["Conflicting sound_limit_db: 90, 105"],
+        price_notes="Entry fee is per day",
+    )
+    render_terminal([event], [], console=Console(file=output, width=180, color_system=None))
+    text = output.getvalue()
+    assert "https://example.com/register" in text
+    assert "conflict" in text.lower()
+    assert "per day" in text

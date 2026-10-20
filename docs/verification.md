@@ -69,3 +69,41 @@ Final results:
 - Regenerated `schedule.html` from the retained data without scraping. A real-data offline browser check selected SoCal Drivers Club: **8 visible rows and 8 downloaded calendar entries**, with matching UID sets; Reset restored all 89 listings. Desktop and 360px mobile layouts were checked.
 - Organizer choices reflect the current dataset. Existing public-source coverage limitations for PCA/POC are unchanged.
 - Independent review found no significant issues and independently reran the 85-test suite, Ruff, and mypy successfully.
+
+## Published rules and readable briefs update
+
+The approved update removes fixed-origin travel information and subjective beginner/run-off classifications. It introduces independent point-by, passing-area, and published experience-requirement filters. Rules must match one run group, including explicit date restrictions. Old cached beginner fields are discarded without changing event UIDs; rule reports are stored separately and invalidated when source content or extraction schema changes.
+
+The new details view presents a short event brief and group rules. Source links and readable Pacific-time check dates are under **Sources & verification**. Field names, raw timestamps, proposed/held claims, and model check results remain under **Raw extraction (technical)**.
+
+Pre-review verification:
+
+- 108 offline tests pass; Ruff format/lint and mypy pass (35 source files).
+- Source distribution and wheel rebuilt and installed in an isolated environment; installed CLI flags and bundled templates rendered outside the checkout.
+- Statewide MotorsportReg query verified without an origin/radius (HTTP 200, CA records).
+- The user-provided local key successfully called both Responses and Decisions. The key was neither displayed nor copied into tracked files.
+- A live HOD event and its linked group-policy page produced an accepted **B – Intermediate: point-by required** claim. Weakly corroborated passing-area/coaching claims were withheld rather than used in filters.
+- A normal run obeyed the configured shared **10-call** cap: 7 Responses calls and 3 Decisions calls, with a local reserved estimate of **$0.079807**, not an actual billing statement.
+- Current generated schedule: **89 listings**, **2 events with accepted group-rule facts**; the remainder stay unverified or have held claims. Coverage is deliberately bounded and conservative, not complete.
+- Offline desktop/360px-mobile checks exercised the new controls, readable briefs, collapsed technical details, and filtered ICS download. No page-level horizontal overflow occurred.
+
+Live checks caught a real semantic extraction error: “you do not need a track-oriented car” had been misclassified as “no prior experience required.” Mandatory meetings had also been classified as prior experience. Decisions rejected these proposals. The final design uses stronger structured extraction, local category guards, and per-field corroboration, so an unsupported requirement does not hide a supported passing rule. Enabled-but-unavailable Decisions leaves claims unverified rather than publishing a fallback assertion.
+
+The earlier first-initialization SQLite race is addressed by serializing repository schema setup. Rule-enrichment caching reuses unchanged content across days; the older raw-discovery caching limitation for date-context/truncated documents remains a follow-up.
+
+### Implementation decisions
+
+- Decisions checks sourced assertions; Responses performs JSON extraction. Model confidence is not a driver-suitability score. Cost: some claims remain unverified and corroboration adds input-token usage.
+- All rule filters must match one documented group/date scope. Cost: incompletely documented events may be excluded from narrow rule filters.
+- When Decisions is enabled but cannot run, hold new claims while keeping base listings visible. Cost: rule coverage waits for a later run with available budget/API access.
+- Keep legacy event identities, but discard old grades and obsolete rule-schema claims. Cost: those cached events need re-enrichment before rule filtering.
+
+### Independent review and fix pass
+
+The independent reviewer found no critical issues. A substantive polarity error in the optional Decisions-off validation path was reproduced and fixed: a quote requiring previous experience can no longer be classified as no prior experience, and suggestions/optional experience cannot become mandatory thresholds. Budget-held checks now retry on the next run, and changing semantic verification settings invalidates the previous policy result. Terminal URLs, fee basis, and source-conflict notices are restored for unverified events.
+
+The final fix pass passed **121 tests**, Ruff formatting/lint, and mypy (35 source files). Every behavior fix had a failing regression test first. Deferred minor items: the technical raw dump retains full held proposals alongside accepted subsets, and a shared missing-key warning uses rules-specific wording. Neither changes published filter results.
+
+Post-fix live verification rechecked one PCA and one HOD event through the production enrichment service with a shared four-call / $0.50 reservation cap. Both Responses and Decisions succeeded: two calls to each endpoint, reserved estimate $0.0252577. Accepted facts include HOD B–Intermediate point-by consent and PCA group sign-off requirements. The generated snapshot retains 89 listings with accepted rule facts for two events; all other rule claims remain unverified or held. The user's `.env` was not modified.
+
+Additional conservative limitation observed: a spelled-out threshold such as “four days” remains visible in the quoted requirement, but the numeric threshold validator currently expects digits, so its numeric filter signal may be withheld. This is a follow-up, not converted into a guessed experience level.

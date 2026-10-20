@@ -75,7 +75,7 @@ async def test_extraction_cache_evidence_and_budget(tmp_path):
         FetchDocument(url=ctx.document_url, content=text.encode(), mime="text/plain"), ctx
     )
     result = await extractor.extract(prepared, ctx)
-    assert result.candidates[0].instruction_available is True
+    assert "instruction_available" not in result.candidates[0].model_dump()
     assert result.candidates[0].price_usd is None
     assert (await extractor.extract(prepared, ctx)).complete
     assert client.calls == 1

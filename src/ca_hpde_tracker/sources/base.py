@@ -62,44 +62,6 @@ def facts(text: str, start: str, end: str) -> dict[str, Any]:
         result["price_notes"] = (
             "Published starting/base price; confirm package and mandatory extras."
         )
-    novice = re.search(r"novice|beginner|first[- ]time|all experience levels", text, re.I)
-    coaching = re.search(
-        r"coaching|classroom (?:instruction|sessions)|in[- ]car instruction|lead[- ]follow|instructor (?:included|provided|assigned)",
-        text,
-        re.I,
-    )
-    if re.search(
-        r"experienced drivers (?:only|looking)|no (?:novices|beginners)|solo only|advanced only",
-        text,
-        re.I,
-    ):
-        result["novice_friendly"] = False
-    elif novice:
-        result["novice_friendly"] = True
-    if novice and coaching and result.get("novice_friendly") is not False:
-        result["instruction_available"] = True
-        result["novice_details"] = text[
-            max(0, min(novice.start(), coaching.start()) - 30) : max(novice.end(), coaching.end())
-            + 160
-        ]
-        # A day-specific promise must cover the entire registration range.
-        days = re.findall(
-            r"\b(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\s+(?:features|offers)",
-            text,
-            re.I,
-        )
-        if days and (
-            start != end
-            or date.fromisoformat(start).strftime("%A").lower() not in [d.lower() for d in days]
-        ):
-            result["instruction_available"] = None
-            result["notes"] = (
-                "Day-specific coaching conflict or partial-day coverage; verify with organizer."
-            )
-    if re.search(
-        r"no (?:instruction|coaching)|instruction (?:not offered|unavailable)", text, re.I
-    ):
-        result["instruction_available"] = False
     group = re.search(
         r"(?:novice|beginner|first[- ]time)[^.\n]{0,70}(?:sold out|waitlist)", text, re.I
     )
