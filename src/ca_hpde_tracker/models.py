@@ -4,6 +4,7 @@ from datetime import UTC, date, datetime
 from decimal import Decimal
 from typing import Any, Literal
 from uuid import uuid4
+import re
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -37,6 +38,7 @@ class Evidence(Model):
 
 
 class EventFacts(Model):
+    official_source_url: str | None = None
     money_observations: list[MoneyObservation] = Field(default_factory=list)
     title: str
     organizer: str
@@ -66,7 +68,7 @@ class EventFacts(Model):
             ]
         return data
 
-    @field_validator("registration_url", "details_url")
+    @field_validator("registration_url", "details_url", "official_source_url")
     @classmethod
     def url_valid(cls, value: str | None) -> str | None:
         return validate_public_url(value) if value else None
@@ -153,6 +155,8 @@ class Event(EventFacts):
 
     @model_validator(mode="after")
     def dates_ordered(self) -> "Event":
+        if re.search(r"\bcancel(?:led|ed)\b", self.title, re.I):
+            self.cancelled = True
         if self.end_date < self.start_date:
             raise ValueError("End date precedes start date")
         if (self.end_date - self.start_date).days > 31:

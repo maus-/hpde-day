@@ -46,6 +46,11 @@ async def collect_schedule(
                 events: list[Event] = []
                 reviews: list[ReviewItem] = list(result.reviews)
                 for candidate in result.candidates:
+                    if (
+                        source.source_id not in {"motorsportreg", "clubregistration"}
+                        and not candidate.official_source_url
+                    ):
+                        candidate.official_source_url = source.start_url
                     item = normalize(candidate, today=today)
                     if isinstance(item, Event):
                         events.append(item)

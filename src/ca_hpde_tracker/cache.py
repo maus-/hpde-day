@@ -26,13 +26,16 @@ def atomic_write(path: Path, content: bytes) -> None:
 
 @contextmanager
 def refresh_lock(directory: Path):
-    directory.mkdir(parents=True, exist_ok=True)
-    with (directory / "refresh.lock").open("a") as handle:
+    directory = directory.resolve()
+    directory.parent.mkdir(parents=True, exist_ok=True)
+    # A sibling survives directory cutover; acquire before creating live state.
+    with (directory.parent / (directory.name + ".refresh.lock")).open("a") as handle:
         try:
             fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             raise RuntimeError("Another refresh is running; retry when it finishes") from None
         try:
+            directory.mkdir(parents=True, exist_ok=True)
             yield
         finally:
             fcntl.flock(handle, fcntl.LOCK_UN)

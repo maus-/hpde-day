@@ -1,5 +1,19 @@
 # Verification record — 2026-10-19
 
+## Organizer-first clean collection and mobile update — 2026-10-20 UTC
+
+This section supersedes older roster counts and broad-MSR discovery descriptions below.
+
+- Rebuilt in an empty sibling cache directory, then archived the old active app state at `~/.cache/ca-hpde-tracker.archive-20261020T033725Z`. No old event/page/AI results are used by the replacement. `.env`, hosting settings and the existing public build were left intact during collection. Preserved 33 unambiguous calendar IDs by registration URL/date/track matching.
+- Default discovery now uses official organizer calendars and their linked checkouts, not statewide MSR. Explicit opt-in adapters remain available. Public selection excludes confirmed motorcycle/worker/race-test-only listings, title/date conflicts and cancelled events; unlinked calendar summaries do not duplicate checkout listings. Official SCCA feature pages can link through to MSR.
+- Final live artifacts contain **48 events**, **34 with entry fees/options**, **45 with useful details**. The initial rebuild reserved an estimated $0.479659 across 72 Responses calls (not a billing statement); small bounded follow-up runs corrected source links and enriched the new state.
+- Source coverage is not exhaustive: Audi SoCal is inaccessible; PCA GGR, POC and Serge have no confirmed upcoming car-event extraction. SpeedSF remains partial, and a PCA Central Coast linked page is unavailable. These are local health warnings, not public technical diagnostics or claims that the calendars are empty. MSR-only organizers outside the curated registry are not discovered by the default run.
+- Independent review found and regression-tested same-date/multi-venue candidate loss, calendar links mislabeled as registration, and a directory-cutover lock race. A sibling lock now survives the state swap. Enrichment starts at the organizer detail page rather than PayPal checkout. Instruction-only fees are not promoted to driver entry; compact fee labels do not infer non-member pricing from a surcharge sentence.
+- Live Funnel HTML and ICS matched the local public artifacts byte-for-byte. All 48 ICS UIDs matched the displayed roster; a mobile weekend filter downloaded the same 40 events it displayed. `.env`, `review.json` and SQLite URL probes were denied.
+- Chromium checked the real Funnel page at 390px, 360px and 1440px: first mobile card starts at 245px, filter dialog/focus return works, no horizontal overflow or JavaScript errors. Desktop/mobile resize checks wait for the media-query render rather than asserting during a pending resize event. Browser panel was display-only, so Playwright performed interactions.
+- GoDaddy G2 intermediate is bundled and fingerprint-tested; TLS hostname/root verification remains enabled. Wheel includes the certificate. Ruff format/lint, mypy, full pytest and package build were rerun after fixes; final command evidence is in the session.
+
+
 ## Executed checks
 
 - `uv run ruff format --check .`: passed before independent review.

@@ -21,7 +21,7 @@ from .urls import validate_public_url
 async def collect_rule_documents(
     event: Event, fetcher: Fetcher, settings: Settings, *, refresh: bool
 ) -> tuple[list[FetchDocument], list[str]]:
-    root = event.registration_url or event.details_url
+    root = event.details_url or event.registration_url
     if not root:
         return [], ["No public event detail URL is available"]
     warnings: list[str] = []

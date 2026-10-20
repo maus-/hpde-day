@@ -7,6 +7,7 @@ from .sources.base import parse_dates
 from .venues import match_venue
 from .facts.prices import supported_price, project_entry_price
 from .facts.models import ResolvedEventFacts, ResolvedFact
+from .curation import exclusion_reason
 
 
 def organizer_name(value: str) -> str:
@@ -91,7 +92,7 @@ def normalize(candidate: CandidateEvent, *, today: date) -> Event | ReviewItem:
         )
         identity += f"|{start}|{end}"
         key = candidate.source_id + ":" + hashlib.sha256(identity.encode()).hexdigest()[:24]
-        return Event(
+        event = Event(
             **data,
             facts=ResolvedEventFacts(
                 fields={
@@ -119,6 +120,10 @@ def normalize(candidate: CandidateEvent, *, today: date) -> Event | ReviewItem:
             source_ids=[candidate.source_id],
             porsche_specific=bool(re.search(r"\bpca\b|porsche owners club", organizer, re.I)),
         )
+        reason = exclusion_reason(event)
+        if reason:
+            raise ValueError(reason)
+        return event
     except (ValueError, TypeError) as exc:
         return ReviewItem(
             source_url=candidate.details_url or candidate.registration_url or "",

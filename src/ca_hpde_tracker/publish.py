@@ -16,14 +16,15 @@ from .outputs.html import write_dashboard
 from .outputs.calendar import write_calendar
 from .repository import Repository
 from .records import enrich_records, recover_cached_fees, mark_record_freshness
+from .curation import exclusion_reason, consolidate_roster
 
 
 async def publish(settings, *, online=False):
     today = california_today()
-    repo = Repository(settings.cache_dir / "events.sqlite3")
-    cache = Cache(settings.cache_dir)
     usage = {}
     with refresh_lock(settings.cache_dir):
+        repo = Repository(settings.cache_dir / "events.sqlite3")
+        cache = Cache(settings.cache_dir)
         if online:
             extractor = Extractor(settings, cache)
             try:
@@ -35,7 +36,11 @@ async def publish(settings, *, online=False):
         for event in events:
             recover_cached_fees(event, cache)
             mark_record_freshness(event, cache, settings.cache_ttl)
-        upcoming = [e for e in events if e.end_date >= today and not e.cancelled]
+        upcoming = [
+            e
+            for e in consolidate_roster(events)
+            if e.end_date >= today and not e.cancelled and not exclusion_reason(e)
+        ]
         if not upcoming:
             raise RuntimeError("No upcoming events; last public build preserved")
         # Internal queue/model fingerprints are deliberately not a publication gate.

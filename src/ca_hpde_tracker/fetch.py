@@ -5,6 +5,8 @@ import hashlib
 import ipaddress
 import socket
 import time
+import ssl
+from importlib.resources import files
 from datetime import datetime
 from urllib.parse import urljoin, urlsplit
 from urllib.robotparser import RobotFileParser
@@ -18,6 +20,16 @@ from .models import Model, utcnow
 from .urls import validate_public_url
 
 USER_AGENT = "ca-hpde-tracker/0.1 (+local personal schedule; cached 12h)"
+
+
+def build_tls_context():
+    context = ssl.create_default_context()
+    # Official GoDaddy G2 intermediate, fingerprint checked against its HTTPS
+    # repository. Completes the chain omitted by Track Night's origin server.
+    context.load_verify_locations(
+        cadata=files("ca_hpde_tracker").joinpath("certs/gdig2.pem").read_text()
+    )
+    return context
 
 
 class FetchDocument(Model):
@@ -66,10 +78,12 @@ class Fetcher:
             timeout=settings.timeout,
             follow_redirects=False,
             trust_env=False,
+            verify=build_tls_context(),
             headers={"User-Agent": USER_AGENT},
         )
         self.locks: dict[str, asyncio.Lock] = {}
         self.last: dict[str, float] = {}
+        self.host_delays: dict[str, float] = {}
         self.robots: dict[str, RobotFileParser] = {}
         self.bytes = 0
         self.requests = 0
@@ -95,7 +109,11 @@ class Fetcher:
         lock = self.locks.setdefault(host, asyncio.Lock())
         async with lock:
             await asyncio.sleep(
-                max(0, self.settings.host_interval - (time.monotonic() - self.last.get(host, 0)))
+                max(
+                    0,
+                    max(self.settings.host_interval, self.host_delays.get(host, 0))
+                    - (time.monotonic() - self.last.get(host, 0)),
+                )
             )
             ip = await self.resolver(host)
             if not ipaddress.ip_address(ip).is_global:
@@ -155,6 +173,9 @@ class Fetcher:
             parser = RobotFileParser()
             parser.parse(text.splitlines() if status == 200 else [])
             self.robots[origin] = parser
+            self.host_delays[parts.hostname or ""] = float(
+                parser.crawl_delay(USER_AGENT) or parser.crawl_delay("*") or 0
+            )
         if not self.robots[origin].can_fetch(USER_AGENT, url):
             raise FetchFailure("Access disallowed by robots.txt")
 

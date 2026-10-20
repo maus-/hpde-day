@@ -65,7 +65,13 @@ uv run python -m ca_hpde_tracker.publish
 uv run --env-file .env python -m ca_hpde_tracker.publish --enrich
 ```
 
-Run `main.py` first when you want fresh source schedule discovery; the publisher uses retained event identities. Public publishing creates only:
+Run `main.py` first when you want fresh source schedule discovery; the publisher uses retained event identities. For an explicitly clean collection (empty event, page, and AI caches), run:
+
+```bash
+uv run --env-file .env python -m ca_hpde_tracker.clean_collect --yes
+```
+
+This collects into a new sibling cache directory, checks for useful events from at least three sources, preserves unambiguous calendar IDs by registration URL/date/track, archives the old app state, then publishes. It does not remove `.env`, code, or hosting configuration. Failed collection leaves the active state and public build intact; failed publication retains the previous build. Archives stay local beside the cache directory and are never read by discovery. Coverage is not guaranteed by the activation check; inspect source health locally. Public publishing creates only:
 
 - `public/index.html` — sanitized filterable dashboard with embedded calendar download.
 - `public/hpde_california.ics` — all upcoming calendar entries.
@@ -101,12 +107,13 @@ Do not use `tailscale serve reset` or `tailscale funnel reset` on a machine that
 
 ## Sources
 
-- MotorsportReg — statewide California HPDE/Open Track discovery and event pages.
+- Organizer-first discovery by default; broad MotorsportReg and ClubRegistration discovery are opt-in through `CA_HPDE_SOURCES`. Organizer-linked MSR checkouts remain supported.
 - Speed Ventures — direct schedule and details.
 - Speed District — direct registration pages.
 - SpeedSF — direct schedule and linked registration pages.
 - Hooked On Driving — California schedule and linked run-group policies.
 - SoCal Drivers Club / SDC — direct schedule and products, including dedicated instructional days.
+- Curated official calendars: Track Night in America, SCCA San Diego, OnGrid, LightSpeed, Turn8, DriveTrackTime, Open Track Racing, TrackMasters, Golden Gate Lotus, PCA Central Coast/Golden Gate, POC, Audi clubs, NASA SoCal, and Serge. Some calendars currently yield no accessible upcoming car events; local health warnings identify unconfirmed coverage rather than declaring those calendars empty.
 - Public ClubRegistration event links for the configured PCA regions and POC. Its searchable index requires login; supply public links with `CA_HPDE_CLUB_URLS`. Club events found through other sources still appear.
 
 Coverage is not guaranteed complete. Source access follows robots rules, public-only URLs, pacing, and local caching. Login/CAPTCHA bypass is not implemented. The [source-format audit](docs/research/2026-10-19-event-source-format-audit.md) inspected **28 event-detail pages across 11 organizers and 8 platforms**, identifying labeled fee fields, ticket packages, sale/member rates, and genuinely hidden prices. Its raw excerpts are test fixtures, never runtime events.

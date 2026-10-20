@@ -21,7 +21,8 @@ def test_mobile_events_visible_before_advanced_filters(tmp_path, event_factory, 
     assert page.locator("#mobile-events article a.register").bounding_box()["y"] < 900
     assert "California events, passing rules" not in page.locator("header").inner_text()
     page.locator("#toggle-filters").click()
-    page.locator("#region").select_option("socal")
+    page.locator("#close-filters").click()
+    page.locator('[data-region="socal"]').click()
     assert page.locator("#mobile-events article").count() == 0
     page.locator("#active-filters button").first.click()
     assert page.locator("#mobile-events article").count() == 1

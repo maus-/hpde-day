@@ -138,9 +138,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         today = california_today()
         settings.output_dir.mkdir(parents=True, exist_ok=True)
         with ExitStack() as stack:
-            lock_dirs = {settings.output_dir.resolve()}
-            if not args.offline:
-                lock_dirs.add(settings.cache_dir.resolve())
+            lock_dirs = {settings.output_dir.resolve(), settings.cache_dir.resolve()}
             for directory in sorted(lock_dirs):
                 stack.enter_context(refresh_lock(directory))
             snapshot = asyncio.run(

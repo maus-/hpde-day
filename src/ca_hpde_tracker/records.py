@@ -18,6 +18,7 @@ from .extraction.schemas import ExtractionContext
 from .extraction.rules import validate_group
 from .enrichment import collect_rule_documents as collect_record_documents
 from .models import utcnow
+from .curation import consolidate_roster, exclusion_reason
 
 
 class EntryFee(Model):
@@ -32,7 +33,11 @@ class EntryFee(Model):
     @model_validator(mode="after")
     def concise_basis(self):
         raw = self.basis.lower()
-        if not self.conditions:
+        if not self.conditions or re.fullmatch(
+            r"driver entry|registration|entry fee|driver registration",
+            self.conditions.strip(),
+            re.I,
+        ):
             if re.search(r"non[- ]?(?:pca[- ]?)?member", raw):
                 self.conditions = "Non-member"
             elif "member" in raw:
@@ -319,6 +324,12 @@ async def extract_record(event: Event, documents, *, extractor, force: bool = Fa
             continue
         if fee.currency != "USD":
             continue
+        if re.match(
+            r"\s*(?:optional\s+)?(?:instruction|coaching)(?:\s+(?:fee|only))?\s*[:=-]?\s*\$",
+            fee.quote,
+            re.I,
+        ):
+            continue
         # Classify the local quote rather than unrelated later text on the whole page.
         observed = extract_money(fee.quote, fee.source_url)
         if any(
@@ -365,6 +376,12 @@ def apply_record(event: Event, record: dict) -> None:
     event.useful_details = record.get("useful_details", [])
     fees = []
     for raw in record.get("fees", []):
+        if re.match(
+            r"\s*(?:optional\s+)?(?:instruction|coaching)(?:\s+(?:fee|only))?\s*[:=-]?\s*\$",
+            raw.get("quote", ""),
+            re.I,
+        ):
+            continue
         if re.search(r"contribution|donation", raw.get("basis", ""), re.I):
             detail = raw.get("quote") or f"Contribution: ${raw['amount']}"
             if detail not in event.useful_details:
@@ -427,11 +444,20 @@ def mark_record_freshness(event: Event, cache, ttl: int) -> bool:
 async def enrich_records(repository, extractor, settings, *, today, refresh=False, force=False):
     from .fetch import Fetcher
     from .sources.registry import SOURCE_TYPES
+    from .sources.official import official_hosts
+    from urllib.parse import urlsplit
 
     hosts = {h for source in SOURCE_TYPES for h in source.allowed_hosts}
+    hosts.update(official_hosts())
+    for e in repository.list_events():
+        if e.official_source_url:
+            for url in [e.registration_url, e.details_url]:
+                host = urlsplit(url or "").hostname or ""
+                if host.endswith(".motorsportreg.com"):
+                    hosts.add(host)
     done = 0
     async with Fetcher(settings, extractor.cache, hosts) as fetcher:
-        events = repository.list_events()
+        events = consolidate_roster(repository.list_events())
         # Work through missing records first; failures do not clear existing snapshots.
         events.sort(
             key=lambda e: (
@@ -445,7 +471,12 @@ async def enrich_records(repository, extractor, settings, *, today, refresh=Fals
             )
         )
         for event in events:
-            if event.cancelled or event.end_date < today or event.unconfirmed:
+            if (
+                event.cancelled
+                or event.end_date < today
+                or event.unconfirmed
+                or exclusion_reason(event)
+            ):
                 continue
             if settings.sources and not set(settings.sources) & set(event.source_ids):
                 continue

@@ -53,6 +53,7 @@ def write_dashboard(
                 "organizer",
                 "organizer_filter",
                 "registration_url",
+                "official_source_url",
                 "details_url",
                 "registration_status",
                 "sound_limit_db",

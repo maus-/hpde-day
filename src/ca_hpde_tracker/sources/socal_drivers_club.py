@@ -7,7 +7,7 @@ from bs4 import BeautifulSoup, Tag
 
 from ..extraction.schemas import ExtractionResult
 from ..fetch import FetchDocument
-from ..models import Evidence
+from ..models import Evidence, CandidateEvent
 from ..venues import match_venue
 from .base import Source, make_candidate, rejected
 
@@ -22,6 +22,32 @@ class SoCalDriversClub(Source):
         "images.squarespace-cdn.com",
         "static1.squarespace.com",
     }
+
+    def seed_urls(self, context):
+        return [self.start_url, "https://www.socaldriversclub.com/event-registration"]
+
+    async def collect(self, context):
+        result = await super().collect(context)
+        unique: dict[tuple, CandidateEvent] = {}
+        for candidate in result.candidates:
+            key = (
+                (
+                    candidate.registration_url,
+                    candidate.start_date,
+                    candidate.end_date,
+                    candidate.venue,
+                )
+                if candidate.registration_url is None
+                else (candidate.registration_url, candidate.start_date, candidate.end_date)
+            )
+            previous = unique.get(key)
+            if previous is None or (candidate.authority, len(candidate.evidence)) > (
+                previous.authority,
+                len(previous.evidence),
+            ):
+                unique[key] = candidate
+        result.candidates = list(unique.values())
+        return result
 
     def parse_document(self, doc: FetchDocument) -> ExtractionResult:
         soup = BeautifulSoup(doc.content, "html.parser")
@@ -69,6 +95,29 @@ class SoCalDriversClub(Source):
             except (ValueError, KeyError) as exc:
                 result.reviews.append(rejected(doc, title, exc))
             return result
+        # The store catalog contains event links omitted from the calendar text.
+        for anchor in soup.select('a[href*="/event-registration/p/"]'):
+            text = anchor.get_text(" ", strip=True)
+            if not match_venue(text) or not re.search(r"\d{1,2}/\d{1,2}/\d{2,4}", text):
+                continue
+            if re.search(r"garage|rental|coaching|transport|merch|gift", text, re.I):
+                continue
+            try:
+                result.candidates.append(
+                    make_candidate(
+                        doc,
+                        self.source_id,
+                        self.organizer,
+                        text[:200],
+                        text,
+                        text,
+                        text,
+                        url=urljoin(doc.url, str(anchor["href"])),
+                        event_type="Open Track",
+                    )
+                )
+            except ValueError:
+                continue
         # Segment the long text block at actual dated headings, not each run-group line.
         for block in soup.select(".sqs-html-content"):
             sections: list[list[Tag]] = []

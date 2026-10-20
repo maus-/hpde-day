@@ -7,6 +7,7 @@ from .socal_drivers_club import SoCalDriversClub
 from .speed_district import SpeedDistrict
 from .speed_ventures import SpeedVentures
 from .speedsf import SpeedSF
+from .official import OFFICIAL_CONFIGS, OrganizerSource
 
 SOURCE_TYPES = [
     MotorsportReg,
@@ -20,12 +21,19 @@ SOURCE_TYPES = [
 
 
 def build_sources(settings: Settings) -> list[Source]:
-    known = {source.source_id for source in SOURCE_TYPES}
+    available = [source() for source in SOURCE_TYPES] + [
+        OrganizerSource(config) for config in OFFICIAL_CONFIGS
+    ]
+    known = {source.source_id for source in available}
     unknown = set(settings.sources) - known
     if unknown:
         raise ValueError(f"Unknown sources: {', '.join(sorted(unknown))}")
-    return [
-        source()
-        for source in SOURCE_TYPES
-        if not settings.sources or source.source_id in settings.sources
-    ]
+    return (
+        [source for source in available if source.source_id in settings.sources]
+        if settings.sources
+        else [
+            source
+            for source in available
+            if source.source_id not in {"motorsportreg", "clubregistration"}
+        ]
+    )

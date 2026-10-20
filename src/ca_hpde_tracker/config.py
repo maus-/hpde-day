@@ -22,12 +22,12 @@ class Settings(Model):
     browser: bool = False
     openai_key: SecretStr | None = None
     openai_model: str = "gpt-4.1-mini"
-    llm_max_calls: int = Field(default=10, ge=0)
+    llm_max_calls: int = Field(default=60, ge=0)
     llm_budget_usd: float = Field(default=2, ge=0)
     input_price: float | None = Field(default=None, ge=0)
     output_price: float | None = Field(default=None, ge=0)
-    discovery_llm_max_calls: int = Field(default=2, ge=0)
-    enrichment_max_events: int = Field(default=10, ge=0)
+    discovery_llm_max_calls: int = Field(default=20, ge=0)
+    enrichment_max_events: int = Field(default=60, ge=0)
     enrichment_max_claims: int = Field(default=40, ge=0)
     rules_max_links: int = Field(default=2, ge=0, le=5)
     rules_model: str = "gpt-6-luna"

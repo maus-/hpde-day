@@ -249,7 +249,9 @@ class Source:
                         updates["venue"] = candidate.venue
                     updates["authority"] = 3
                     updates["observed_at"] = min(candidate.observed_at, new.observed_at)
-                    result.candidates[index] = candidate.model_copy(update=updates)
+                    result.candidates[index] = CandidateEvent.model_validate(
+                        {**candidate.model_dump(), **updates}
+                    )
                 result.reviews.extend(detail.reviews)
                 result.warnings.extend(detail.warnings)
                 result.stale |= doc.stale

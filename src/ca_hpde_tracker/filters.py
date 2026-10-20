@@ -7,6 +7,7 @@ from pydantic import Field, field_validator
 
 from .models import DrivingGroup, Event, Model, PointBy, PassingZones, RequirementKind
 from .normalize import organizer_name
+from .curation import exclusion_reason, consolidate_roster
 
 
 def california_today() -> date:
@@ -70,7 +71,9 @@ def select_events(
 ) -> list[Event]:
     selected = []
     organizers = {name.lower() for name in filters.organizers}
-    for e in events:
+    for e in consolidate_roster(events):
+        if exclusion_reason(e):
+            continue
         if e.end_date < today or (e.cancelled and not include_cancelled):
             continue
         if filters.region != "all" and e.region.lower() != filters.region:
