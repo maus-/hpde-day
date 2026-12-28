@@ -107,21 +107,9 @@ jobs:
       # newest are kept as snapshots/* branches to roll back to.
       - name: Save state
         if: ${{ !inputs.dry_run }}
-        working-directory: state
         run: |
-          python3 ../site/scripts/state_snapshot.py "$STATE_DIR"
-          mkdir -p report
-          cp "$REPORT_DIR/review.json" report/review.json
-          branch=$(git symbolic-ref --short HEAD)
-          snapshot=$(printf 'snapshots/%06d-%d' "$GITHUB_RUN_NUMBER" "$GITHUB_RUN_ATTEMPT")
-          git checkout --quiet --orphan next
-          git add --all
-          git -c user.name="refresh workflow" -c user.email="noreply@github.com" \
-            commit --quiet -m "State after run $GITHUB_RUN_NUMBER ($GITHUB_EVENT_NAME, pipeline ${GITHUB_SHA::7})"
-          git push --quiet --atomic --force origin "next:refs/heads/$branch" "next:refs/heads/$snapshot"
-          git ls-remote --heads origin 'refs/heads/snapshots/*' | cut -f2 | sort | head -n -5 |
-            while read -r old; do git push --quiet origin ":$old"; done
-          echo "Saved as $snapshot"
+          site/scripts/save_state.sh state "$REPORT_DIR/review.json" \
+            "run $GITHUB_RUN_NUMBER ($GITHUB_EVENT_NAME, pipeline ${GITHUB_SHA::7})"
 
       - name: Upload the page
         if: ${{ !inputs.dry_run }}

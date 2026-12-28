@@ -1,0 +1,21 @@
+[Unit]
+Description=Refresh the track day schedule and publish it
+StartLimitIntervalSec=6h
+StartLimitBurst=3
+
+[Service]
+Type=oneshot
+# Repository addresses, key files and the API key: see the README.
+EnvironmentFile=%h/.config/schedule-refresh/refresh.env
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=WORK_DIR=%h/.local/share/schedule-refresh
+# The job runs its own checkout, brought to the published main branch first, so
+# work in progress in a development checkout never runs unattended.
+ExecStartPre=/usr/bin/git -C %h/.local/share/schedule-refresh/site fetch --quiet origin main
+ExecStartPre=/usr/bin/git -C %h/.local/share/schedule-refresh/site checkout --quiet --force --detach FETCH_HEAD
+ExecStart=%h/.local/share/schedule-refresh/site/scripts/local_refresh.sh
+TimeoutStartSec=45min
+# A run that fails (network down after a reboot, an organizer outage mid-run)
+# is tried again twice, half an hour apart, then waits for the next slot.
+Restart=on-failure
+RestartSec=30min

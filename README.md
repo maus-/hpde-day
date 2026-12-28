@@ -82,27 +82,51 @@ Publication is staged; the host serves complete static files. Visitors do not tr
 
 ## Scheduled refresh and hosting
 
-The public site is **https://hpde.day/**, served by GitHub Pages. A GitHub Actions workflow, [`.github/workflows/refresh.yml`](.github/workflows/refresh.yml), rebuilds it every Monday and Thursday at 13:17 UTC and on demand:
+The public site is **https://hpde.day/**, served by GitHub Pages. It is rebuilt every Monday and Thursday, either by a timer on a machine you control or by a GitHub Actions workflow. Both restore the same saved state, run the same scripts and save the same way, so the refresh can move between them at any time. Only one should be on a schedule at once.
+
+### From your own machine (current)
+
+Three organizer sites (Speed District, NASA's member site and Audi Club NA) refuse requests from GitHub's hosted runners, so the refresh currently runs from a home connection. [`scripts/local_refresh.sh`](scripts/local_refresh.sh) restores the state, runs the refresh, saves the state, and pushes the built page to the `published` branch; [`.github/workflows/deploy-page.yml`](.github/workflows/deploy-page.yml) deploys whatever is pushed there. The systemd user units in [`deploy/systemd/`](deploy/systemd/) run it at 05:17 local time.
+
+One-time setup:
 
 ```bash
-gh workflow run refresh.yml                  # same as a scheduled run
-gh workflow run refresh.yml -f dry_run=true  # build and report only; saves and deploys nothing
-gh workflow run refresh.yml -f enrich=false  # no paid extraction calls this run
-gh workflow run refresh.yml -f refetch=true  # refetch pages saved less than 12 hours ago
+mkdir -p ~/.config/schedule-refresh ~/.local/share/schedule-refresh
+git clone https://github.com/maus-/hpde-day.git ~/.local/share/schedule-refresh/site
+ssh-keygen -t ed25519 -N '' -f ~/.config/schedule-refresh/state_key   # add as a write deploy key on the state repository
+ssh-keygen -t ed25519 -N '' -f ~/.config/schedule-refresh/page_key    # add as a write deploy key on this repository
+cp deploy/systemd/schedule-refresh.* ~/.config/systemd/user/
+systemctl --user daemon-reload && systemctl --user enable --now schedule-refresh.timer
+loginctl enable-linger "$USER"   # so the timer runs without a login session
 ```
 
-Each run restores the pipeline state, runs [`scripts/refresh.sh`](scripts/refresh.sh) (collection with `main.py`, then the publisher on retained records), saves the state, and deploys `public/`. The run page shows a per-source health table.
+`~/.config/schedule-refresh/refresh.env` (mode 600) holds `STATE_REPOSITORY` and `PAGE_REPOSITORY` (SSH URLs), `STATE_KEY` and `PAGE_KEY` (the key files), `OPENAI_API_KEY`, and optionally the ceilings `LLM_MAX_CALLS`, `LLM_BUDGET_USD` and `ENRICHMENT_MAX_EVENTS`. The `github-pages` environment must allow the `published` branch to deploy (repository Settings, Environments).
 
-- **Failure leaves the site alone.** Deployment is a separate job that runs only after collection, publication and the state save all succeed. A failed or cancelled run deploys nothing, so the previous page stays up. GitHub emails the account that last edited the schedule when a scheduled run fails.
-- **State lives in a private repository** named by the `STATE_REPOSITORY` repository variable, written with a deploy key held in the `STATE_DEPLOY_KEY` secret. It holds the SQLite databases and fetched page bodies that calendar IDs and cached extraction depend on. An Actions cache is evicted after seven unused days and artifacts expire; a repository is not, and a missing state stops the run instead of silently starting over. Each save replaces the branch with one new commit and keeps the five newest as `snapshots/*` branches, so growth is bounded and a bad run can be rolled back by pointing `main` at an earlier snapshot. The latest collection report is saved there as `report/review.json`.
+```bash
+systemctl --user start schedule-refresh.service     # refresh now
+systemctl --user list-timers schedule-refresh.timer # next run
+journalctl --user -u schedule-refresh.service -e    # what the last run did
+cat ~/.local/share/schedule-refresh/last-summary.md # per-source health of the last run
+```
+
+The job runs its own checkout, which the service brings to `origin/main` before each run, so only pushed code runs unattended. A failed run pushes nothing and is retried twice, half an hour apart.
+
+### From GitHub Actions
+
+[`.github/workflows/refresh.yml`](.github/workflows/refresh.yml) does the same on a hosted runner, at 13:17 UTC and on demand. It is disabled while the timer above is in use (`gh workflow enable refresh.yml` turns it back on; stop the timer first with `systemctl --user disable --now schedule-refresh.timer`). Organizers that refuse hosted runners go stale under it.
+
+Each run, wherever it happens, restores the pipeline state, runs [`scripts/refresh.sh`](scripts/refresh.sh) (collection with `main.py`, then the publisher on retained records), saves the state with [`scripts/save_state.sh`](scripts/save_state.sh), and deploys `public/`. A workflow run shows a per-source health table on its run page.
+
+- **Failure leaves the site alone.** The page is deployed only after collection, publication and the state save all succeed. A failed or cancelled run deploys nothing, so the previous page stays up. GitHub emails the account that last edited the schedule when a scheduled workflow run fails; a failed timer run shows only in `systemctl --user status schedule-refresh.service`.
+- **State lives in a private repository** named by the `STATE_REPOSITORY` repository variable, written by the workflow with a deploy key held in the `STATE_DEPLOY_KEY` secret. It holds the SQLite databases and fetched page bodies that calendar IDs and cached extraction depend on. An Actions cache is evicted after seven unused days and artifacts expire; a repository is not, and a missing state stops the run instead of silently starting over. Each save replaces the branch with one new commit and keeps the five newest as `snapshots/*` branches, so growth is bounded and a bad run can be rolled back by pointing `main` at an earlier snapshot. The latest collection report is saved there as `report/review.json`.
 - **The hosted state is the canonical one.** A local run against `~/.cache/ca-hpde-tracker` does not see events first discovered by the workflow and would mint different calendar IDs for them. To work on the hosted state, clone the state repository and set `CA_HPDE_CACHE_DIR` to its `cache/` directory.
-- **Paid extraction** uses the `OPENAI_API_KEY` repository secret, once per run during collection. Ceilings come from the repository variables `LLM_MAX_CALLS`, `LLM_BUDGET_USD` and `ENRICHMENT_MAX_EVENTS` (60 calls, 2 USD and 60 events when unset). The workflow fails without saving or deploying if the key ever appears in generated files.
+- **Paid extraction** happens once per run during collection. The workflow takes the key from the `OPENAI_API_KEY` repository secret and its ceilings from the repository variables `LLM_MAX_CALLS`, `LLM_BUDGET_USD` and `ENRICHMENT_MAX_EVENTS` (60 calls, 2 USD and 60 events when unset); the timer takes both from `refresh.env`. Either way the run fails without saving or deploying if the key ever appears in generated files.
 - **Response headers.** GitHub Pages cannot send the headers `deploy/nginx.conf` sets, so the page carries the same Content-Security-Policy and referrer policy in `<meta>` tags. `frame-ancestors` and `X-Frame-Options` have no `<meta>` form and are not enforced on Pages.
-- **Staying enabled.** GitHub disables schedules in public repositories after 60 days without repository activity; each scheduled run re-enables the workflow to reset that timer.
+- **Staying enabled.** GitHub disables workflow schedules in public repositories after 60 days without repository activity; each scheduled workflow run re-enables the workflow to reset that timer. The machine timer has no such limit.
 
 The custom domain is set in the repository's Pages settings, not by a `CNAME` file. DNS for `hpde.day` at the registrar: four `A` records for `@` (`185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`), four `AAAA` records for `@` (`2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153`, `2606:50c0:8003::153`), and a `CNAME` for `www` pointing at the account's `github.io` host.
 
-The checked-in `public/` files are a snapshot from the last manual commit; the workflow does not commit builds back, so the hosted copy is the current one.
+The checked-in `public/` files are a snapshot from the last manual commit; neither refresh commits builds back to `main`, so the hosted copy is the current one.
 
 ## nginx and Tailscale Funnel (local alternative)
 

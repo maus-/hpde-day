@@ -1,0 +1,11 @@
+[Unit]
+Description=Refresh the track day schedule twice a week
+
+[Timer]
+# Monday and Thursday before the morning, in the machine's own time zone.
+OnCalendar=Mon,Thu 05:17
+# A slot missed while the machine was off runs once it is back.
+Persistent=true
+
+[Install]
+WantedBy=timers.target
