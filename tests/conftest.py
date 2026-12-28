@@ -6,10 +6,24 @@ from playwright.sync_api import sync_playwright
 from ca_hpde_tracker.models import CandidateEvent, Event, Evidence
 
 
+# The page hides events that have ended, judged by the browser's own clock. Fixture
+# events are in November 2026, so every page starts on the day the fixtures were
+# observed; a test that needs another moment sets its own clock after new_page().
+PAGE_CLOCK = datetime(2026, 10, 19, 18, tzinfo=UTC)
+
+
 @pytest.fixture(scope="module")
 def browser():
     with sync_playwright() as p:
         browser = p.chromium.launch()
+        new_page = browser.new_page
+
+        def new_page_at_fixture_time(**kwargs):
+            page = new_page(**kwargs)
+            page.clock.set_fixed_time(PAGE_CLOCK)
+            return page
+
+        browser.new_page = new_page_at_fixture_time
         yield browser
         browser.close()
 

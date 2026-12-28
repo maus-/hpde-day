@@ -1,19 +1,8 @@
 from datetime import date
 
-import pytest
-from playwright.sync_api import sync_playwright
-
 from ca_hpde_tracker.filters import FilterSpec, select_events
 from ca_hpde_tracker.facts.models import ResolvedEventFacts, ResolvedFact
 from ca_hpde_tracker.models import DrivingGroup, DriverRequirement, RulesReport, ScheduleSnapshot
-
-
-@pytest.fixture(scope="module")
-def browser():
-    with sync_playwright() as p:
-        browser = p.chromium.launch()
-        yield browser
-        browser.close()
 
 
 def test_dashboard_offline_filters_safe_content_mobile(tmp_path, event_factory, browser):
