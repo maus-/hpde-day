@@ -12,7 +12,7 @@ from ..projection import project_event
 def render_terminal(
     events: Sequence[Event], health: Sequence[SourceHealth], *, console: Console
 ) -> None:
-    table = Table(title="California HPDE / Track Days", expand=True)
+    table = Table(title="West Coast HPDE / Track Days", expand=True)
     for column in (
         "Dates",
         "Track / layout",
@@ -39,7 +39,12 @@ def render_terminal(
             Text(dates + "\n" + event.day_label),
             Text(
                 f"{event.track_canonical}\n{event.track_config or 'Layout unknown'} · {event.region}",
-                style="cyan" if event.region == "SoCal" else "magenta",
+                style={
+                    "Northwest": "green",
+                    "NorCal": "magenta",
+                    "SoCal": "cyan",
+                    "Southwest": "yellow",
+                }[event.region],
             ),
             Text(event.organizer + ("\nPCA / POC" if event.porsche_specific else "")),
             Text(

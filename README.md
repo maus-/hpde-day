@@ -1,6 +1,6 @@
 # ca-hpde-tracker
 
-Upcoming California HPDE and open track days in one filterable schedule, with registration fees, direct links, useful event details, and calendar downloads.
+Upcoming West Coast HPDE and open track days — California, Oregon, Washington, Nevada and Arizona — in one filterable schedule, with registration fees, direct links, useful event details, and calendar downloads.
 
 ## Run locally
 
@@ -133,13 +133,17 @@ Do not use `tailscale serve reset` or `tailscale funnel reset` on a machine that
 
 ## Sources
 
-- Organizer-first discovery by default; broad MotorsportReg and ClubRegistration discovery are opt-in through `CA_HPDE_SOURCES`. Organizer-linked MSR checkouts remain supported.
+- Regions: Northwest (WA, OR), NorCal, SoCal and Southwest (NV, AZ). `--region northwest|norcal|socal|southwest` filters the CLI; the page remembers the region a visitor last chose.
+- California is organizer-first: only the organizers listed below are collected. For Oregon, Washington, Nevada and Arizona, which have no curated organizer list, the public MotorsportReg listing is read in full, minus clubs that already have a connector here. Setting `CA_HPDE_SOURCES=motorsportreg` reads that listing for all five states instead; ClubRegistration stays opt-in.
+- Where an organizer registers on MotorsportReg, its events are taken from that structured listing (dates with years, venue, checkout link) and no model call is spent on its web page. The page is still read for events linked from it, and is the only source for organizers that are not on MotorsportReg.
 - Speed Ventures — direct schedule and details.
 - Speed District — direct registration pages.
-- SpeedSF — direct schedule and linked registration pages.
-- Hooked On Driving — California schedule and linked run-group policies.
+- SpeedSF — its MotorsportReg listing; the schedule page prints no years and is only a fallback.
+- Hooked On Driving — California schedule and linked run-group policies; its other regions arrive through the open listing.
+- NASA — the public event finder for the SoCal, NorCal, Arizona, Northwest and Nevada regions; weekends without HPDE are skipped.
+- SCCA Track Night in America — SCCA's event finder plus its MotorsportReg checkout links.
 - SoCal Drivers Club / SDC — direct schedule and products, including dedicated instructional days.
-- Curated official calendars: Track Night in America, SCCA San Diego, OnGrid, LightSpeed, Turn8, DriveTrackTime, Open Track Racing, TrackMasters, Golden Gate Lotus, PCA Central Coast/Golden Gate, POC, Audi clubs, NASA SoCal, and Serge. Some calendars currently yield no accessible upcoming car events; local health warnings identify unconfirmed coverage rather than declaring those calendars empty.
+- Curated official calendars: SCCA San Diego, OnGrid, LightSpeed, Turn8, DriveTrackTime, Open Track Racing, TrackMasters, Golden Gate Lotus, PCA Central Coast/Golden Gate, POC, Audi clubs, and Serge. Turn8, DriveTrackTime, Open Track Racing, TrackMasters and Serge have no MotorsportReg listing, so they still depend on a model reading their page. Some calendars currently yield no accessible upcoming car events; local health warnings identify unconfirmed coverage rather than declaring those calendars empty.
 - Public ClubRegistration event links for the configured PCA regions and POC. Its searchable index requires login; supply public links with `CA_HPDE_CLUB_URLS`. Club events found through other sources still appear.
 
 Coverage is not guaranteed complete. Source access follows robots rules, public-only URLs, pacing, and local caching. Login/CAPTCHA bypass is not implemented. The [source-format audit](docs/research/2026-10-19-event-source-format-audit.md) inspected **28 event-detail pages across 11 organizers and 8 platforms**, identifying labeled fee fields, ticket packages, sale/member rates, and genuinely hidden prices. Its raw excerpts are test fixtures, never runtime events.

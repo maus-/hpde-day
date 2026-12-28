@@ -21,7 +21,13 @@ class SpeedDistrict(Source):
         for card in cards:
             title = card.select_one(".sd-event-card__title")
             stamp = card.select_one(".sd-event-card__date")
-            link = card.select_one('a[href*="/eventz/"]')
+            # The event path has been /eventz/ and /events/<slug>/; the card's own
+            # title link is the registration page whichever it is.
+            link = (
+                card.select_one(".sd-event-card__title a[href]")
+                or card.select_one('a[href*="/eventz/"]')
+                or card.select_one("a.sd-btn[href]")
+            )
             text = card.get_text(" ", strip=True)
             try:
                 if not title or not stamp or not link:

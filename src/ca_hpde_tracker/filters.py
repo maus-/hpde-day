@@ -15,7 +15,7 @@ def california_today() -> date:
 
 
 class FilterSpec(Model):
-    region: Literal["all", "socal", "norcal"] = "all"
+    region: Literal["all", "northwest", "norcal", "socal", "southwest"] = "all"
     tracks: list[str] = Field(default_factory=list)
     organizers: list[str] = Field(default_factory=list)
     point_by: Literal["all"] | PointBy = "all"

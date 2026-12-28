@@ -1,12 +1,12 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Next on track · California</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Next on track · West Coast</title>
 <style>{% raw %}
 /* Asphalt band, kerb, then a white timing sheet. System fonts only: the hosted CSP allows no font or image fetches. */
 :root {
   color-scheme: light dark;
   --asphalt: #23272b; --paint: #f5f6f4; --paint-dim: #aeb5ba; --kerb: #d8322b;
-  --north-paint: #7fbdf5; --south-paint: #ff9c4a;
+  --north-paint: #7fbdf5; --south-paint: #ff9c4a; --northwest-paint: #b9a6fb; --southwest-paint: #f78dba;
   --sheet: #fff; --concrete: #eef0ef; --ink: #15181b; --dim: #5d666d; --line: #dcdfdf; --edge: #8d959a;
-  --north: #2a78d2; --south: #e0720c;
+  --north: #2a78d2; --south: #e0720c; --northwest: #6d4fc2; --southwest: #b8326e;
   --go: #1c9a54; --caution: #f0bf00; --stop: #d8322b; --idle: #9aa2a8;
   --display: "DIN Alternate", Bahnschrift, "Roboto Condensed", "sans-serif-condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
   --body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -14,7 +14,7 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --asphalt: #1c1f22; --sheet: #111315; --concrete: #1c2024; --ink: #e9ebea; --dim: #9ca5ab; --line: #2b3035; --edge: #5f686e;
-    --north: #6fb0ee; --south: #f79443; --go: #35b86f; --caution: #f3c61a; --stop: #ef5a52; --idle: #70787e;
+    --north: #6fb0ee; --south: #f79443; --northwest: #a892f2; --southwest: #ee7fae; --go: #35b86f; --caution: #f3c61a; --stop: #ef5a52; --idle: #70787e;
   }
 }
 * { box-sizing: border-box }
@@ -39,8 +39,11 @@ h1 { margin: 0; font: 700 clamp(30px, 4.4vw, 54px)/1 var(--display); letter-spac
 .season { --bar: 7px; --gap: 2px; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; margin-top: 22px }
 .season:empty { display: none }
 .lanes { display: grid; grid-template-rows: 1fr 1fr; align-items: center; font: 600 12px var(--display); letter-spacing: .02em }
-.lanes .north { color: var(--north-paint) }
-.lanes .south { color: var(--south-paint) }
+.lanes > span { display: grid; align-content: center; gap: 2px }
+.lanes .northwest { color: var(--northwest-paint) }
+.lanes .norcal { color: var(--north-paint) }
+.lanes .socal { color: var(--south-paint) }
+.lanes .southwest { color: var(--southwest-paint) }
 .weeks, .months { grid-column: 2; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)) }
 .weeks { position: relative; --up-h: calc(var(--up) * (var(--bar) + var(--gap)) + 3px); --down-h: calc(var(--down) * (var(--bar) + var(--gap)) + 3px) }
 .weeks::before { content: ""; position: absolute; left: 0; right: 0; top: var(--up-h); height: 2px; background: var(--paint); opacity: .8 }
@@ -51,6 +54,8 @@ h1 { margin: 0; font: 700 clamp(30px, 4.4vw, 54px)/1 var(--display); letter-spac
 .wk i { display: block; flex: none; width: calc(100% - 4px); max-width: 18px; height: var(--bar); border-radius: 1.5px }
 .wk .up i { background: var(--north-paint) }
 .wk .down i { background: var(--south-paint) }
+.wk i.northwest { background: var(--northwest-paint) }
+.wk i.southwest { background: var(--southwest-paint) }
 .wk i.off { opacity: .22 }
 button.wk { cursor: pointer }
 button.wk:hover { background: rgb(255 255 255 / .1) }
@@ -116,6 +121,8 @@ tbody tr.month-start > td:first-child::before { content: attr(data-month); posit
 .date-block { display: grid; grid-template-columns: 50px auto; justify-content: start; column-gap: 6px; align-items: center; padding-left: 10px; border-left: 3px solid var(--idle); line-height: 1.2; white-space: nowrap }
 .date-block.norcal { border-left-color: var(--north) }
 .date-block.socal { border-left-color: var(--south) }
+.date-block.northwest { border-left-color: var(--northwest) }
+.date-block.southwest { border-left-color: var(--southwest) }
 .date-block .mon, .date-block .dow { font-size: 12px; color: var(--dim) }
 .date-block .day { grid-area: 1 / 2 / 3 / 3; font: 700 28px/1.15 var(--display); font-variant-numeric: tabular-nums }
 .date-block .mon { grid-area: 1 / 1; align-self: end }
@@ -125,10 +132,12 @@ tbody tr.month-start > td:first-child::before { content: attr(data-month); posit
 .sub { display: block; margin-top: 3px; font-size: 12px; color: var(--dim) }
 .track-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; margin-top: 3px }
 .track-meta .sub { margin: 0 }
-.region { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--dim) }
+.region { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--dim); white-space: nowrap }
 .region::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--idle) }
 .region.norcal::before { background: var(--north) }
 .region.socal::before { background: var(--south) }
+.region.northwest::before { background: var(--northwest) }
+.region.southwest::before { background: var(--southwest) }
 .na { color: var(--idle) }
 .entry { min-width: 160px }
 .entry strong { display: block; font-variant-numeric: tabular-nums; white-space: nowrap }
@@ -211,10 +220,15 @@ body:has(dialog[open]) { overflow: hidden }
   .search-control input, #toggle-filters { min-height: 44px }
   .region-control, #reset, .table-wrap, .missing-legend, #download-ics .lg { display: none }
   #download-ics .sm { display: inline }
-  .quick-regions { display: flex; gap: 6px }
-  .quick-regions button { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 4px 12px; border-radius: 17px; font-size: 13px }
-  .quick-regions button[data-region=norcal]::before, .quick-regions button[data-region=socal]::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--north) }
-  .quick-regions button[data-region=socal]::before { background: var(--south) }
+  /* Five regions beside the calendar button: one joined strip, each segment underlined in its region colour. */
+  .quick-regions { display: flex; min-width: 0 }
+  .quick-regions button { flex: 0 1 auto; min-width: 0; min-height: 34px; margin-left: -1px; padding: 4px 9px; border-radius: 0; font-size: 13px; --mark: transparent; box-shadow: inset 0 -3px 0 var(--mark) }
+  .quick-regions button:first-child { margin-left: 0; border-radius: 17px 0 0 17px; padding-left: 12px }
+  .quick-regions button:last-child { border-radius: 0 17px 17px 0; padding-right: 12px }
+  .quick-regions button[data-region=northwest] { --mark: var(--northwest) }
+  .quick-regions button[data-region=norcal] { --mark: var(--north) }
+  .quick-regions button[data-region=socal] { --mark: var(--south) }
+  .quick-regions button[data-region=southwest] { --mark: var(--southwest) }
   .quick-regions button[aria-pressed=true] { border-color: var(--ink); background: var(--ink); color: var(--sheet) }
   .actions button { min-height: 34px; padding: 4px 12px; font-size: 13px }
   #active-filters { margin-top: 8px }
@@ -249,15 +263,15 @@ body:has(dialog[open]) { overflow: hidden }
 }
 {% endraw %}</style></head><body>
 <header class="band"><div class="wrap">
-<div class="masthead"><div><h1>Next on track.</h1><p class="tagline">California track days and HPDE, gathered from the organizers who run them.</p></div><div class="tally"><div id="count" role="status" aria-live="polite"></div><span class="updated" id="updated"></span></div></div>
+<div class="masthead"><div><h1>Next on track.</h1><p class="tagline">West Coast track days and HPDE, gathered from the organizers who run them.</p></div><div class="tally"><div id="count" role="status" aria-live="polite"></div><span class="updated" id="updated"></span></div></div>
 <div class="season" id="season" role="group" aria-label="Season overview by week"></div>
 </div><div class="kerb" aria-hidden="true"></div></header>
 <main class="wrap">
 <section class="filters" aria-label="Filter events"><div class="bar">
 <label class="control search-control" for="search"><span>Search</span><input type="search" id="search" aria-label="Search events" placeholder="Organizer, track, event…"></label>
-<label class="control region-control" for="region"><span>Region</span><select id="region"><option value="all">All California</option><option value="socal">SoCal only</option><option value="norcal">NorCal only</option></select></label>
+<label class="control region-control" for="region"><span>Region</span><select id="region"><option value="all">All regions</option><option value="northwest">Northwest only</option><option value="norcal">NorCal only</option><option value="socal">SoCal only</option><option value="southwest">Southwest only</option></select></label>
 <button id="toggle-filters" type="button" aria-expanded="true" aria-controls="advanced-filters">Filters</button>
-<div class="quick-regions" role="group" aria-label="Quick region filter"><button type="button" data-region="all" aria-pressed="true">All</button><button type="button" data-region="socal" aria-pressed="false">SoCal</button><button type="button" data-region="norcal" aria-pressed="false">NorCal</button></div>
+<div class="quick-regions" role="group" aria-label="Quick region filter"><button type="button" data-region="all" aria-pressed="true">All</button><button type="button" data-region="northwest" aria-pressed="false" aria-label="Northwest">NW</button><button type="button" data-region="norcal" aria-pressed="false">NorCal</button><button type="button" data-region="socal" aria-pressed="false">SoCal</button><button type="button" data-region="southwest" aria-pressed="false" aria-label="Southwest">SW</button></div>
 <div class="actions"><button id="reset" type="button">Reset filters</button><button id="download-ics" type="button" disabled>Download calendar</button></div></div>
 <div id="advanced-filters">
 <div class="control"><span>Tracks</span><details class="tracks pick"><summary><span id="track-count">All tracks</span></summary><div class="track-options" id="tracks"></div></details></div>

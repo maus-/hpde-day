@@ -1,5 +1,5 @@
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime
 from typing import Any
 from urllib.parse import urljoin, urlsplit
@@ -134,6 +134,8 @@ class SourceContext:
     today: date
     refresh: bool = False
     offline: bool = False
+    # One dict for the whole run, for listings that several sources read.
+    shared: dict = field(default_factory=dict)
 
 
 class Source:

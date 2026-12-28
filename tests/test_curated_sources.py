@@ -7,9 +7,17 @@ def test_default_sources_are_organizer_first():
     from ca_hpde_tracker.sources.registry import build_sources
     from ca_hpde_tracker.config import Settings
 
-    ids = {s.source_id for s in build_sources(Settings())}
-    assert "motorsportreg" not in ids
+    sources = build_sources(Settings())
+    ids = {s.source_id for s in sources}
+    # California stays organizer-first; the open MotorsportReg listing is read only
+    # for the states that have no curated organizer list.
+    listing = next(s for s in sources if s.source_id == "motorsportreg")
+    assert "CA" not in listing.states
+    assert set(listing.states) == {"OR", "WA", "NV", "AZ"}
+    assert "clubregistration" not in ids
+    assert "nasa_socal" not in ids
     assert {
+        "nasa",
         "track_night",
         "scca_san_diego",
         "ongrid",

@@ -21,7 +21,19 @@ class SpeedSF(Source):
         "msreg.com",
     }
 
+    # SpeedSF registers every event on MotorsportReg, with full dates. Its own
+    # schedule page prints "Jun 6–7" under month headings and no year.
+    msr_clubs = r"^speed\s*sf"
+
     async def collect(self, context):
+        from .motorsportreg import club_events
+
+        listed = await club_events(context, self, self.msr_clubs)
+        listed.candidates = [c for c in listed.candidates if "slip happens" not in c.title.lower()]
+        if listed.candidates:
+            for candidate in listed.candidates:
+                candidate.official_source_url = "https://www.speedsf.com/events"
+            return listed
         # Discover the currently advertised year; never hard-code 2026 forever.
         doc = await context.fetcher.fetch(
             self.start_url, refresh=context.refresh, offline=context.offline
@@ -42,6 +54,7 @@ class SpeedSF(Source):
         ]
         self._schedule_urls = (current or links or [self.start_url])[: context.settings.max_pages]
         result = await super().collect(context)
+        result.warnings = listed.warnings + result.warnings
         if len(current or links) > context.settings.max_pages:
             result.complete = False
             result.warnings.append("Season discovery exceeded page budget")

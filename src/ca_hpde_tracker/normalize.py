@@ -19,6 +19,7 @@ def organizer_name(value: str) -> str:
         (r"speed district", "Speed District"),
         (r"so\s*cal drivers|^sdc$", "SoCal Drivers Club"),
         (r"porsche owners club|\bpoc\b", "Porsche Owners Club"),
+        (r"track night in america", "SCCA Track Night in America"),
     ]:
         if re.search(pattern, value, re.I):
             return name
@@ -46,7 +47,7 @@ def normalize(candidate: CandidateEvent, *, today: date) -> Event | ReviewItem:
             raise ValueError("Unsupported or ambiguous event type")
         venue = match_venue(candidate.venue, candidate.track_config)
         if venue is None:
-            raise ValueError("Venue outside the canonical California scope")
+            raise ValueError("Venue outside the listed West Coast road courses")
         start, end = parse_dates(candidate.start_date)
         if candidate.end_date:
             end = parse_dates(candidate.end_date)[1]

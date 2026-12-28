@@ -17,7 +17,7 @@ def build_calendar(
     calendar = Calendar()
     calendar.add("prodid", "-//ca-hpde-tracker//California HPDE//EN")
     calendar.add("version", "2.0")
-    calendar.add("x-wr-calname", "California HPDE & Track Days")
+    calendar.add("x-wr-calname", "West Coast HPDE & Track Days")
     for event in events:
         view = project_event(event, event.facts, today=generated_at.date())
         item = CalendarEvent()

@@ -12,7 +12,7 @@ from .urls import validate_public_url
 from .facts.models import ResolvedEventFacts
 from .facts.prices import MoneyObservation
 
-Region = Literal["SoCal", "NorCal"]
+Region = Literal["SoCal", "NorCal", "Northwest", "Southwest"]
 Status = Literal["Open", "Waitlist", "Sold Out", "Upcoming", "Unknown"]
 
 

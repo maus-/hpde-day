@@ -20,7 +20,7 @@ def test_ambiguous_dates_and_event_type_go_to_review(candidate_factory):
     for changes in [
         {"start_date": "January 3"},
         {"event_type": "Motorcycle Track Day"},
-        {"venue": "Spring Mountain"},
+        {"venue": "Road Atlanta"},
     ]:
         assert isinstance(
             normalize(candidate_factory(**changes), today=date(2026, 10, 19)), ReviewItem

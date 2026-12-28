@@ -14,6 +14,7 @@ from rich.text import Text
 from .cache import refresh_lock
 from .config import Settings
 from .filters import FilterSpec, california_today, select_events
+from .venues import REGIONS
 from .outputs.calendar import write_calendar
 from .outputs.html import write_dashboard
 from .outputs.terminal import render_terminal
@@ -24,9 +25,9 @@ from .jobs.runner import enrichment_status
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="California HPDE and open track days, with source evidence"
+        description="West Coast HPDE and open track days, with source evidence"
     )
-    parser.add_argument("--region", choices=["all", "socal", "norcal"], default="all")
+    parser.add_argument("--region", choices=["all", *REGIONS], default="all")
     parser.add_argument(
         "--track", action="append", default=[], help="Track/layout name or ID; repeat for multiple"
     )

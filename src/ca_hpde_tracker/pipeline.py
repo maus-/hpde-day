@@ -13,7 +13,7 @@ from .models import Event, ReviewItem, ScheduleSnapshot, utcnow
 from .normalize import normalize
 from .repository import Repository
 from .sources.base import SourceContext, SourceResult
-from .sources.registry import build_sources
+from .sources.registry import RETIRED_SOURCES, build_sources
 
 
 async def collect_schedule(
@@ -30,13 +30,19 @@ async def collect_schedule(
     ai_usage = {}
     if not offline:
         extractor = Extractor(settings, cache)
+        shared: dict = {}
         try:
+            if not enrich_only:
+                for source_id in RETIRED_SOURCES:
+                    repository.retire_source(source_id)
             # Sequential sources keep shared registration hosts polite and avoid duplicate bursts.
             for source in [] if enrich_only else build_sources(settings):
                 try:
                     async with Fetcher(settings, cache, source.allowed_hosts) as fetcher:
                         result = await source.collect(
-                            SourceContext(fetcher, extractor, settings, today, refresh, offline)
+                            SourceContext(
+                                fetcher, extractor, settings, today, refresh, offline, shared
+                            )
                         )
                 except Exception as exc:
                     result = SourceResult(

@@ -35,3 +35,14 @@ Official Decisions guide: https://developers.openai.com/api/docs/guides/decision
 Official Luna model reference: https://developers.openai.com/api/docs/models/gpt-6-luna. Supports Responses structured outputs and image input. Used with low reasoning effort for quoted group-rule extraction. The project uses the shared per-run budget for both endpoints.
 
 Live verification exposed a semantic extraction error: a vehicle requirement was categorized as no prior experience, and mandatory meetings as prior experience. Decisions rejected these claims. The implementation now checks individual fields independently and preserves rejected proposals only in collapsed technical evidence; valid passing facts can survive an unrelated rejected requirement.
+
+## West Coast widening and structured listings (2026-12-27)
+
+- The MSR calendar API accepts one `region` per request; the five covered states are read separately (CA 111 records, WA 108, OR 9, AZ 7, NV 3 on this date). `vchRegion` is organizer-typed text ("ca ", "NEVADA"), normalized before filtering. A venue must be in the catalogue and in the state the row names.
+- Washington is dominated by two organizers at Pacific Raceways and The Ridge. Competition-licensing schools there are typed "Open Track" and are screened out by title.
+- Speed District cards now link `/events/<slug>/`, not `/eventz/`; the card's title link is used whichever path it has.
+- SpeedSF's schedule moved to `/events`, titled "2026 & 2027", with cards dated "Jun 6–7" under month headings and no year. Its MSR listing ("Speedsf.com") carries full dates and is used instead.
+- `tracknightinamerica.com/events` redirects to `scca.com/events/?program_type=track-night-in-america`. Each listed event carries a `data-lgaf-pin` JSON attribute with title, link and ISO date. SCCA's robots file sets a 10-second crawl delay, which the fetcher honors. Event pages carry no checkout link in static HTML; the MSR listing ("SCCA - National - Track Night in America") supplies it.
+- NASA's finder at `members.drivenasa.com/events?region_id=N` lists a region's events as `.event-card` blocks with title link, "#id: date range, year", "At <venue>" and "Event Type(s)". Region ids: SoCal 1, NorCal 2, Arizona 3, Northwest 53, Nevada 54. The unfiltered finder pages three regions at a time. Each region ends with an empty placeholder card.
+- Hooked On Driving's Pacific Northwest and Arizona/Southwest pages listed no events on this date; its national table prints dates without years.
+- Organizers with an MSR listing on this date: SpeedSF, LightSpeed, Golden Gate Lotus, OnGrid, Audi Club Golden Gate and Southern California, SCCA San Diego, Track Night. None found for Turn8, DriveTrackTime, Open Track Racing, TrackMasters, Serge, PCA Central Coast/Golden Gate or POC.

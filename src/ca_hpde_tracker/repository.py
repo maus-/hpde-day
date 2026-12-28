@@ -118,6 +118,15 @@ class Repository:
                     (event.event_id, event.model_dump_json()),
                 )
 
+    def retire_source(self, source_id: str) -> None:
+        """Forget a connector that no longer exists, so its last listing is not kept
+        as current forever. Events it found keep their identity if a successor
+        source reports the same registration."""
+        with self.connect() as db:
+            db.execute("UPDATE observations SET active=0 WHERE source=?", (source_id,))
+            db.execute("DELETE FROM health WHERE source=?", (source_id,))
+            db.execute("DELETE FROM reviews WHERE source=?", (source_id,))
+
     def list_events(self) -> list[Event]:
         with self.connect() as db:
             events = [
