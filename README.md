@@ -6,7 +6,7 @@ Upcoming California HPDE and open track days in one filterable schedule, with re
 
 Requires Python 3.12+ and [uv](https://docs.astral.sh/uv/).
 
-Run the commands below from `/home/maus/ca-hpde-tracker` (the publisher writes that working directory's `public/` folder).
+Run the commands below from the repository root. The checked-in `public/index.html` and `public/hpde_california.ics` are a ready-to-use snapshot: on another host, open the HTML directly or serve `public/` with a static file server. Reading the snapshot does not require Python, a database, or an API key.
 
 ```bash
 uv run --env-file .env python main.py --export-ics

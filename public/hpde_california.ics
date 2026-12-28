@@ -1,0 +1,1003 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//ca-hpde-tracker//California HPDE//EN
+X-WR-CALNAME:California HPDE & Track Days
+BEGIN:VEVENT
+SUMMARY:Speed Ventures · Buttonwillow Raceway Park
+DTSTART;VALUE=DATE:20270130
+DTEND;VALUE=DATE:20270201
+DTSTAMP:20261228T002256Z
+UID:b6eaa096-b8b7-4a89-a993-c96f9e623e17@ca-hpde-tracker.local
+DESCRIPTION:Buttonwillow Raceway Circuit (Buttonwillow\, CA)\nDriver entry
+ : $310\nhttps://www.speedventures.com/events/Detail.aspx?id=1053
+LAST-MODIFIED:20261228T001602Z
+LOCATION:Buttonwillow Raceway Park The Circuit
+STATUS:CONFIRMED
+URL:https://www.speedventures.com/events/Detail.aspx?id=1053
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Speed Ventures · Buttonwillow Raceway Park
+DTSTART;VALUE=DATE:20270227
+DTEND;VALUE=DATE:20270301
+DTSTAMP:20261228T002256Z
+UID:c3b8c75d-3251-4257-b1c1-350bae872669@ca-hpde-tracker.local
+DESCRIPTION:Buttonwillow Raceway Classic (Buttonwillow\, CA)\nDriver entry
+ : $285\nhttps://www.speedventures.com/events/Detail.aspx?id=1054
+LAST-MODIFIED:20261228T001602Z
+LOCATION:Buttonwillow Raceway Park 13CW
+STATUS:CONFIRMED
+URL:https://www.speedventures.com/events/Detail.aspx?id=1054
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Speed Ventures · Chuckwalla Valley Raceway
+DTSTART;VALUE=DATE:20270306
+DTEND;VALUE=DATE:20270308
+DTSTAMP:20261228T002256Z
+UID:36470d0d-937d-42ed-9044-3072f92100ae@ca-hpde-tracker.local
+DESCRIPTION:Chuckwalla Valley Raceway (Desert Center\, CA)\nDriver entry: 
+ $285\nhttps://www.speedventures.com/events/Detail.aspx?id=1055
+LAST-MODIFIED:20261228T001602Z
+LOCATION:Chuckwalla Valley Raceway 2.68 Mile\, Clockwise CW on Saturday - 
+ 2.68 Mile\, Counter-clockwise CCW on Sunday CW
+STATUS:CONFIRMED
+URL:https://www.speedventures.com/events/Detail.aspx?id=1055
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Speed Ventures · Willow Springs International Raceway
+DTSTART;VALUE=DATE:20270327
+DTEND;VALUE=DATE:20270328
+DTSTAMP:20261228T002256Z
+UID:2aa5bd46-8b8a-499c-862b-375c931bd649@ca-hpde-tracker.local
+DESCRIPTION:Willow Springs Big Track (Rosamond\, CA)\nhttps://www.speedven
+ tures.com/events/Detail.aspx?id=1069
+LAST-MODIFIED:20261228T001602Z
+LOCATION:Willow Springs International Raceway Big Willow CW
+STATUS:CONFIRMED
+URL:https://www.speedventures.com/events/Detail.aspx?id=1069
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Speed Ventures · Willow Springs International Raceway
+DTSTART;VALUE=DATE:20270328
+DTEND;VALUE=DATE:20270329
+DTSTAMP:20261228T002256Z
+UID:d1bd63d9-f06d-4790-9286-79ae27eeb7b9@ca-hpde-tracker.local
+DESCRIPTION:Streets of Willow Springs (Rosamond\, CA)\nhttps://www.speedve
+ ntures.com/events/Detail.aspx?id=1066
+LAST-MODIFIED:20261228T001602Z
+LOCATION:Willow Springs International Raceway Streets of Willow CW
+STATUS:CONFIRMED
+URL:https://www.speedventures.com/events/Detail.aspx?id=1066
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Speed Ventures · Buttonwillow Raceway Park
+DTSTART;VALUE=DATE:20270403
+DTEND;VALUE=DATE:20270405
+DTSTAMP:20261228T002256Z
+UID:f78bc671-a603-4549-8d10-4b9ffca99c09@ca-hpde-tracker.local
+DESCRIPTION:Buttonwillow Raceway Circuit (Buttonwillow\, CA)\nDriver entry
+ : $310\nhttps://www.speedventures.com/events/Detail.aspx?id=1056
+LAST-MODIFIED:20261228T001602Z
+LOCATION:Buttonwillow Raceway Park The Circuit
+STATUS:CONFIRMED
+URL:https://www.speedventures.com/events/Detail.aspx?id=1056
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Speed Ventures · Willow Springs International Raceway
+DTSTART;VALUE=DATE:20270501
+DTEND;VALUE=DATE:20270502
+DTSTAMP:20261228T002256Z
+UID:22fdf6b5-1c60-40cc-964f-110460733bdc@ca-hpde-tracker.local
+DESCRIPTION:Streets of Willow Springs (Rosamond\, CA)\nhttps://www.speedve
+ ntures.com/events/Detail.aspx?id=1071
+LAST-MODIFIED:20261228T001602Z
+LOCATION:Willow Springs International Raceway Streets of Willow CW
+STATUS:CONFIRMED
+URL:https://www.speedventures.com/events/Detail.aspx?id=1071
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Speed Ventures · Buttonwillow Raceway Park
+DTSTART;VALUE=DATE:20270515
+DTEND;VALUE=DATE:20270517
+DTSTAMP:20261228T002256Z
+UID:d6399665-a770-488a-9979-ae407f37c5cc@ca-hpde-tracker.local
+DESCRIPTION:Buttonwillow Raceway Classic (Buttonwillow\, CA)\nDriver entry
+ : $285\nhttps://www.speedventures.com/events/Detail.aspx?id=1059
+LAST-MODIFIED:20261228T001602Z
+LOCATION:Buttonwillow Raceway Park 13CW
+STATUS:CONFIRMED
+URL:https://www.speedventures.com/events/Detail.aspx?id=1059
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Speed Ventures · Buttonwillow Raceway Park
+DTSTART;VALUE=DATE:20270626
+DTEND;VALUE=DATE:20270628
+DTSTAMP:20261228T002256Z
+UID:d3ad22f8-c4fd-47b2-aaef-b6812153d75a@ca-hpde-tracker.local
+DESCRIPTION:Buttonwillow Classic + Circuit (Buttonwillow\, CA)\nDriver ent
+ ry: $545\nhttps://www.speedventures.com/events/Detail.aspx?id=1070
+LAST-MODIFIED:20261228T001602Z
+LOCATION:Buttonwillow Raceway Park The Circuit
+STATUS:CONFIRMED
+URL:https://www.speedventures.com/events/Detail.aspx?id=1070
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Speed Ventures · Buttonwillow Raceway Park
+DTSTART;VALUE=DATE:20270724
+DTEND;VALUE=DATE:20270726
+DTSTAMP:20261228T002256Z
+UID:65b03853-2da8-4e6e-bad9-a242b06f693e@ca-hpde-tracker.local
+DESCRIPTION:Buttonwillow Raceway Classic (Buttonwillow\, CA)\nDriver entry
+ : $285\nhttps://www.speedventures.com/events/Detail.aspx?id=1060
+LAST-MODIFIED:20261228T001602Z
+LOCATION:Buttonwillow Raceway Park 13CW
+STATUS:CONFIRMED
+URL:https://www.speedventures.com/events/Detail.aspx?id=1060
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Speed Ventures · Buttonwillow Raceway Park
+DTSTART;VALUE=DATE:20270911
+DTEND;VALUE=DATE:20270913
+DTSTAMP:20261228T002256Z
+UID:64463547-ddad-41e3-b92b-aab87b3e9b1a@ca-hpde-tracker.local
+DESCRIPTION:Buttonwillow Raceway Classic (Buttonwillow\, CA)\nDriver entry
+ : $285\nhttps://www.speedventures.com/events/Detail.aspx?id=1061
+LAST-MODIFIED:20261228T001602Z
+LOCATION:Buttonwillow Raceway Park 13CW
+STATUS:CONFIRMED
+URL:https://www.speedventures.com/events/Detail.aspx?id=1061
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Speed Ventures · Willow Springs International Raceway
+DTSTART;VALUE=DATE:20270925
+DTEND;VALUE=DATE:20270926
+DTSTAMP:20261228T002256Z
+UID:1259bfcf-caec-4e04-add6-c3e2f586172c@ca-hpde-tracker.local
+DESCRIPTION:Streets of Willow Springs (Rosamond\, CA)\nhttps://www.speedve
+ ntures.com/events/Detail.aspx?id=1067
+LAST-MODIFIED:20261228T001602Z
+LOCATION:Willow Springs International Raceway Streets of Willow CW
+STATUS:CONFIRMED
+URL:https://www.speedventures.com/events/Detail.aspx?id=1067
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Speed Ventures · Buttonwillow Raceway Park
+DTSTART;VALUE=DATE:20271002
+DTEND;VALUE=DATE:20271004
+DTSTAMP:20261228T002256Z
+UID:dbf6d313-6df9-42bb-accd-67fe398c6f1f@ca-hpde-tracker.local
+DESCRIPTION:Buttonwillow Raceway Circuit (Buttonwillow\, CA)\nDriver entry
+ : $310\nhttps://www.speedventures.com/events/Detail.aspx?id=1057
+LAST-MODIFIED:20261228T001602Z
+LOCATION:Buttonwillow Raceway Park The Circuit
+STATUS:CONFIRMED
+URL:https://www.speedventures.com/events/Detail.aspx?id=1057
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Speed Ventures · Buttonwillow Raceway Park
+DTSTART;VALUE=DATE:20271016
+DTEND;VALUE=DATE:20271018
+DTSTAMP:20261228T002256Z
+UID:1791299b-6df9-4760-ba59-20a5064f2deb@ca-hpde-tracker.local
+DESCRIPTION:Buttonwillow Raceway Classic (Buttonwillow\, CA)\nDriver entry
+ : $285\nhttps://www.speedventures.com/events/Detail.aspx?id=1062
+LAST-MODIFIED:20261228T001602Z
+LOCATION:Buttonwillow Raceway Park 13CW
+STATUS:CONFIRMED
+URL:https://www.speedventures.com/events/Detail.aspx?id=1062
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Speed Ventures · Buttonwillow Raceway Park
+DTSTART;VALUE=DATE:20271106
+DTEND;VALUE=DATE:20271108
+DTSTAMP:20261228T002256Z
+UID:0846f7d9-54a7-47a6-ac96-bc9650f4f49a@ca-hpde-tracker.local
+DESCRIPTION:Buttonwillow Raceway Circuit (Buttonwillow\, CA)\nDriver entry
+ : $310\nhttps://www.speedventures.com/events/Detail.aspx?id=1058
+LAST-MODIFIED:20261228T001602Z
+LOCATION:Buttonwillow Raceway Park The Circuit
+STATUS:CONFIRMED
+URL:https://www.speedventures.com/events/Detail.aspx?id=1058
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Speed Ventures · Chuckwalla Valley Raceway
+DTSTART;VALUE=DATE:20271120
+DTEND;VALUE=DATE:20271122
+DTSTAMP:20261228T002256Z
+UID:bd30e11e-8fd7-4c58-a886-8dda0ab737ff@ca-hpde-tracker.local
+DESCRIPTION:Chuckwalla Valley Raceway (Desert Center\, CA)\nDriver entry: 
+ $285\nhttps://www.speedventures.com/events/Detail.aspx?id=1064
+LAST-MODIFIED:20261228T001602Z
+LOCATION:Chuckwalla Valley Raceway 2.68 Mile\, Clockwise CW on Saturday - 
+ 2.68 Mile\, Counter-clockwise CCW on Sunday CW
+STATUS:CONFIRMED
+URL:https://www.speedventures.com/events/Detail.aspx?id=1064
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Speed Ventures · Willow Springs International Raceway
+DTSTART;VALUE=DATE:20271204
+DTEND;VALUE=DATE:20271206
+DTSTAMP:20261228T002256Z
+UID:94e63498-03b7-470d-b67b-2c48472169f7@ca-hpde-tracker.local
+DESCRIPTION:Streets of Willow Springs (Rosamond\, CA)\nhttps://www.speedve
+ ntures.com/events/Detail.aspx?id=1068
+LAST-MODIFIED:20261228T001602Z
+LOCATION:Willow Springs International Raceway Streets of Willow CW
+STATUS:CONFIRMED
+URL:https://www.speedventures.com/events/Detail.aspx?id=1068
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Speed Ventures · Buttonwillow Raceway Park
+DTSTART;VALUE=DATE:20271218
+DTEND;VALUE=DATE:20271220
+DTSTAMP:20261228T002256Z
+UID:79a19a33-7e0b-4572-91ec-3c44b0cc48b5@ca-hpde-tracker.local
+DESCRIPTION:Buttonwillow Raceway Classic (Buttonwillow\, CA)\nDriver entry
+ : $285\nhttps://www.speedventures.com/events/Detail.aspx?id=1063
+LAST-MODIFIED:20261228T001602Z
+LOCATION:Buttonwillow Raceway Park 13CW
+STATUS:CONFIRMED
+URL:https://www.speedventures.com/events/Detail.aspx?id=1063
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Hooked On Driving · Sonoma Raceway
+DTSTART;VALUE=DATE:20270218
+DTEND;VALUE=DATE:20270219
+DTSTAMP:20261228T002256Z
+UID:5961e0d8-64ce-46ce-939f-f8deb8d0183d@ca-hpde-tracker.local
+DESCRIPTION:2027 Season Kickoff @ Sonoma\nhttps://www.motorsportreg.com/ev
+ ents/2027-season-kickoff-sonoma-raceway-hooked-on-driving-california-95771
+ 9
+LAST-MODIFIED:20261228T001902Z
+LOCATION:Sonoma Raceway
+STATUS:CONFIRMED
+URL:https://www.motorsportreg.com/events/2027-season-kickoff-sonoma-racewa
+ y-hooked-on-driving-california-957719
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Hooked On Driving · Thunderhill Raceway Park
+DTSTART;VALUE=DATE:20270227
+DTEND;VALUE=DATE:20270228
+DTSTAMP:20261228T002256Z
+UID:e4f45066-60ee-41c2-87fa-3969cd84ae88@ca-hpde-tracker.local
+DESCRIPTION:Pistons and Ponytails on Thunderhill 2-Mile\nhttps://www.motor
+ sportreg.com/events/pistons-ponytails-thunderhill-raceway-park-hooked-on-d
+ riving-california-546047
+LAST-MODIFIED:20261228T001902Z
+LOCATION:Thunderhill Raceway Park 2-Mile West
+STATUS:CONFIRMED
+URL:https://www.motorsportreg.com/events/pistons-ponytails-thunderhill-rac
+ eway-park-hooked-on-driving-california-546047
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Hooked On Driving · Thunderhill Raceway Park
+DTSTART;VALUE=DATE:20270228
+DTEND;VALUE=DATE:20270301
+DTSTAMP:20261228T002256Z
+UID:40bb08c7-ef25-4a8b-aa47-dea89732108e@ca-hpde-tracker.local
+DESCRIPTION:Learning Curves: Corner Clinic on Thill 2-Mile\nhttps://www.mo
+ torsportreg.com/events/learning-curves-corner-clinic-thunderhill-raceway-p
+ ark-hooked-on-driving-365952
+LAST-MODIFIED:20261228T001902Z
+LOCATION:Thunderhill Raceway Park 2-Mile West
+STATUS:CONFIRMED
+URL:https://www.motorsportreg.com/events/learning-curves-corner-clinic-thu
+ nderhill-raceway-park-hooked-on-driving-365952
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Hooked On Driving · WeatherTech Raceway Laguna Seca
+DTSTART;VALUE=DATE:20270327
+DTEND;VALUE=DATE:20270328
+DTSTAMP:20261228T002256Z
+UID:24d250f4-00bf-4992-9b36-0112683d6757@ca-hpde-tracker.local
+DESCRIPTION:Peeps & Performance (92db)\nSound: 92 dB\nhttps://www.motorspo
+ rtreg.com/events/peeps-performance-92db-weathertech-raceway-laguna-seca-ho
+ oked-on-driving-366628
+LAST-MODIFIED:20261228T001902Z
+LOCATION:WeatherTech Raceway Laguna Seca
+STATUS:CONFIRMED
+URL:https://www.motorsportreg.com/events/peeps-performance-92db-weathertec
+ h-raceway-laguna-seca-hooked-on-driving-366628
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Hooked On Driving · WeatherTech Raceway Laguna Seca
+DTSTART;VALUE=DATE:20270528
+DTEND;VALUE=DATE:20270529
+DTSTAMP:20261228T002256Z
+UID:5fd3273a-991b-461e-b667-cf411edcc5b5@ca-hpde-tracker.local
+DESCRIPTION:Corkscrew Camaraderie (92db)\nSound: 92 dB\nhttps://www.motors
+ portreg.com/events/corkscrew-camaraderie-92db-weathertech-raceway-laguna-s
+ eca-hooked-on-368727
+LAST-MODIFIED:20261228T001902Z
+LOCATION:WeatherTech Raceway Laguna Seca
+STATUS:CONFIRMED
+URL:https://www.motorsportreg.com/events/corkscrew-camaraderie-92db-weathe
+ rtech-raceway-laguna-seca-hooked-on-368727
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Hooked On Driving · Sonoma Raceway
+DTSTART;VALUE=DATE:20270604
+DTEND;VALUE=DATE:20270605
+DTSTAMP:20261228T002256Z
+UID:fa22592f-fcad-421f-ab03-100abdbd7eeb@ca-hpde-tracker.local
+DESCRIPTION:Sonoma Summer Shakedown\nhttps://www.motorsportreg.com/events/
+ sonoma-summer-shakedown-raceway-hooked-on-driving-california-922142
+LAST-MODIFIED:20261228T001902Z
+LOCATION:Sonoma Raceway
+STATUS:CONFIRMED
+URL:https://www.motorsportreg.com/events/sonoma-summer-shakedown-raceway-h
+ ooked-on-driving-california-922142
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Hooked On Driving · Thunderhill Raceway Park
+DTSTART;VALUE=DATE:20270619
+DTEND;VALUE=DATE:20270621
+DTSTAMP:20261228T002256Z
+UID:792fcaee-3631-4c59-85a4-59e577bbb816@ca-hpde-tracker.local
+DESCRIPTION:2 Days of Thunder..hill 3-Mile\nhttps://www.motorsportreg.com/
+ events/2-days-of-thunder-thunderhill-raceway-park-hooked-on-driving-califo
+ rnia-767974
+LAST-MODIFIED:20261228T001902Z
+LOCATION:Thunderhill Raceway Park 3-Mile East
+STATUS:CONFIRMED
+URL:https://www.motorsportreg.com/events/2-days-of-thunder-thunderhill-rac
+ eway-park-hooked-on-driving-california-767974
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Hooked On Driving · Sonoma Raceway
+DTSTART;VALUE=DATE:20270821
+DTEND;VALUE=DATE:20270823
+DTSTAMP:20261228T002256Z
+UID:cd354662-7931-47ff-bfb2-24cbd3d6c8c4@ca-hpde-tracker.local
+DESCRIPTION:Summer Sendoff\nhttps://www.motorsportreg.com/events/summer-se
+ ndoff-sonoma-raceway-hooked-on-driving-california-973397
+LAST-MODIFIED:20261228T001902Z
+LOCATION:Sonoma Raceway
+STATUS:CONFIRMED
+URL:https://www.motorsportreg.com/events/summer-sendoff-sonoma-raceway-hoo
+ ked-on-driving-california-973397
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Hooked On Driving · Thunderhill Raceway Park
+DTSTART;VALUE=DATE:20270918
+DTEND;VALUE=DATE:20270920
+DTSTAMP:20261228T002256Z
+UID:3896d5ba-a0d0-4286-9f8b-d304911fd094@ca-hpde-tracker.local
+DESCRIPTION:Thunderhill Throttlefest 3-Mile\nhttps://www.motorsportreg.com
+ /events/thunderhill-throttlefest-raceway-park-hooked-on-driving-california
+ -285737
+LAST-MODIFIED:20261228T001902Z
+LOCATION:Thunderhill Raceway Park 3-Mile East
+STATUS:CONFIRMED
+URL:https://www.motorsportreg.com/events/thunderhill-throttlefest-raceway-
+ park-hooked-on-driving-california-285737
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Hooked On Driving · Sonoma Raceway
+DTSTART;VALUE=DATE:20271016
+DTEND;VALUE=DATE:20271018
+DTSTAMP:20261228T002256Z
+UID:813b9779-03ae-46c4-a754-da9f1d9f863a@ca-hpde-tracker.local
+DESCRIPTION:Ghouls and Gears\nhttps://www.motorsportreg.com/events/ghouls-
+ gears-sonoma-raceway-hooked-on-driving-california-349395
+LAST-MODIFIED:20261228T001902Z
+LOCATION:Sonoma Raceway
+STATUS:CONFIRMED
+URL:https://www.motorsportreg.com/events/ghouls-gears-sonoma-raceway-hooke
+ d-on-driving-california-349395
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Hooked On Driving · Sonoma Raceway
+DTSTART;VALUE=DATE:20271111
+DTEND;VALUE=DATE:20271112
+DTSTAMP:20261228T002256Z
+UID:a6c1eda4-5c35-418e-9751-b2699ddcda51@ca-hpde-tracker.local
+DESCRIPTION:Salute to Speed\nhttps://www.motorsportreg.com/events/salute-t
+ o-speed-sonoma-raceway-hooked-on-driving-california-096432
+LAST-MODIFIED:20261228T001902Z
+LOCATION:Sonoma Raceway
+STATUS:CONFIRMED
+URL:https://www.motorsportreg.com/events/salute-to-speed-sonoma-raceway-ho
+ oked-on-driving-california-096432
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Hooked On Driving · Thunderhill Raceway Park
+DTSTART;VALUE=DATE:20271218
+DTEND;VALUE=DATE:20271220
+DTSTAMP:20261228T002256Z
+UID:3b15a93e-374b-48a6-aec7-29174c8a214e@ca-hpde-tracker.local
+DESCRIPTION:Ho-Ho-Horsepower on Thunderhill 3-Mile\nhttps://www.motorsport
+ reg.com/events/ho-horsepower-thunderhill-raceway-park-hooked-on-driving-ca
+ lifornia-150073
+LAST-MODIFIED:20261228T001902Z
+LOCATION:Thunderhill Raceway Park 3-Mile East
+STATUS:CONFIRMED
+URL:https://www.motorsportreg.com/events/ho-horsepower-thunderhill-raceway
+ -park-hooked-on-driving-california-150073
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:SoCal Drivers Club · Buttonwillow Raceway Park
+DTSTART;VALUE=DATE:20270108
+DTEND;VALUE=DATE:20270109
+DTSTAMP:20261228T002256Z
+UID:151680e1-014b-4588-8e02-d48268b9ee9f@ca-hpde-tracker.local
+DESCRIPTION:Buttonwillow 'Classic' CW13 - Open Track /// 1/8/27 [FRIDAY]\n
+ Driver entry: $525 / event · Public registration price\nRegistration: Ope
+ n\nhttps://www.socaldriversclub.com/event-registration/p/buttonwillow-clas
+ sic-cw13-111226-pre-gta-asjm4
+LAST-MODIFIED:20261228T001929Z
+LOCATION:Buttonwillow Raceway Park Classic
+STATUS:CONFIRMED
+URL:https://www.socaldriversclub.com/event-registration/p/buttonwillow-cla
+ ssic-cw13-111226-pre-gta-asjm4
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:SoCal Drivers Club · Buttonwillow Raceway Park
+DTSTART;VALUE=DATE:20270129
+DTEND;VALUE=DATE:20270130
+DTSTAMP:20261228T002256Z
+UID:7a0d8212-026d-48e1-af8b-650ee7c2a84a@ca-hpde-tracker.local
+DESCRIPTION:Buttonwillow 'Classic' CW13 - Open Track /// 1/29/27 [FRIDAY]
+ \nDriver entry: $525 / event · Public registration price\nRegistration: O
+ pen\nhttps://www.socaldriversclub.com/event-registration/p/buttonwillow-cl
+ assic-cw13-111226-pre-gta-asjm4-9xpfy
+LAST-MODIFIED:20261228T001929Z
+LOCATION:Buttonwillow Raceway Park Classic
+STATUS:CONFIRMED
+URL:https://www.socaldriversclub.com/event-registration/p/buttonwillow-cla
+ ssic-cw13-111226-pre-gta-asjm4-9xpfy
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:SoCal Drivers Club · Buttonwillow Raceway Park
+DTSTART;VALUE=DATE:20270213
+DTEND;VALUE=DATE:20270214
+DTSTAMP:20261228T002256Z
+UID:f51a7538-3b4d-4868-97f0-329a58561747@ca-hpde-tracker.local
+DESCRIPTION:Buttonwillow 'Classic' CW13 - Open Track /// 2/13/27 [SATURDAY
+ ]\nDriver entry: $525 / event · Public registration price\nRegistration: 
+ Open\nhttps://www.socaldriversclub.com/event-registration/p/buttonwillow-c
+ lassic-cw13-111226-pre-gta-asjm4-dds6x
+LAST-MODIFIED:20261228T001929Z
+LOCATION:Buttonwillow Raceway Park Classic
+STATUS:CONFIRMED
+URL:https://www.socaldriversclub.com/event-registration/p/buttonwillow-cla
+ ssic-cw13-111226-pre-gta-asjm4-dds6x
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:SoCal Drivers Club · Buttonwillow Raceway Park
+DTSTART;VALUE=DATE:20270214
+DTEND;VALUE=DATE:20270215
+DTSTAMP:20261228T002256Z
+UID:391fc770-d0e7-4cc5-b6af-c358a8fee022@ca-hpde-tracker.local
+DESCRIPTION:Buttonwillow 'Classic' /// Beginner Day 2/14/27 [Sunday]\nRegi
+ stration: Open\nhttps://www.socaldriversclub.com/event-registration/p/stre
+ ets-of-willow-sdc-beginnerday-may23-myjz7-tnxwn-522xa
+LAST-MODIFIED:20261228T001931Z
+LOCATION:Buttonwillow Raceway Park Classic
+STATUS:CONFIRMED
+URL:https://www.socaldriversclub.com/event-registration/p/streets-of-willo
+ w-sdc-beginnerday-may23-myjz7-tnxwn-522xa
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:SoCal Drivers Club · Thunderhill Raceway Park
+DTSTART;VALUE=DATE:20270304
+DTEND;VALUE=DATE:20270305
+DTSTAMP:20261228T002256Z
+UID:c826195a-ec24-4741-b013-eb9b64521c27@ca-hpde-tracker.local
+DESCRIPTION:Mar 4th\, 2027 THURSDAY PRE-THUNDERHILL OPEN EVENT THUNDERHILL
+  EAST 40 Car Limit REGISTRATION OPENING SOON\nhttps://www.socaldriversclub
+ .com/events
+LAST-MODIFIED:20261228T001929Z
+LOCATION:Thunderhill Raceway Park 3-Mile East
+STATUS:CONFIRMED
+URL:https://www.socaldriversclub.com/events
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:SoCal Drivers Club · Buttonwillow Raceway Park
+DTSTART;VALUE=DATE:20270312
+DTEND;VALUE=DATE:20270313
+DTSTAMP:20261228T002256Z
+UID:218d4a00-3c81-420a-8290-267d873f5563@ca-hpde-tracker.local
+DESCRIPTION:March 12th\, 2027 FRIDAY Buttonwillow Classic CW13 - 40 Car Li
+ mit REGISTRATION OPENING SOON\nhttps://www.socaldriversclub.com/events
+LAST-MODIFIED:20261228T001929Z
+LOCATION:Buttonwillow Raceway Park Classic
+STATUS:CONFIRMED
+URL:https://www.socaldriversclub.com/events
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:SoCal Drivers Club · Buttonwillow Raceway Park
+DTSTART;VALUE=DATE:20270424
+DTEND;VALUE=DATE:20270425
+DTSTAMP:20261228T002256Z
+UID:361c3657-8ffd-4816-8a63-066ff134d66a@ca-hpde-tracker.local
+DESCRIPTION:April 24th\, 2027 SATURDAY Buttonwillow Classic CW13 - 40 Car 
+ Limit REGISTRATION OPENING LATER\nhttps://www.socaldriversclub.com/events
+LAST-MODIFIED:20261228T001929Z
+LOCATION:Buttonwillow Raceway Park Classic
+STATUS:CONFIRMED
+URL:https://www.socaldriversclub.com/events
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:SoCal Drivers Club · Buttonwillow Raceway Park
+DTSTART;VALUE=DATE:20270425
+DTEND;VALUE=DATE:20270426
+DTSTAMP:20261228T002256Z
+UID:f5466457-f782-4307-aac3-fbd6cb5040c1@ca-hpde-tracker.local
+DESCRIPTION:April 25th\, 2027 SUNDAY Buttonwillow Classic BEGINNER DAY wit
+ h Sessions REGISTRATION OPENING LATER\nhttps://www.socaldriversclub.com/ev
+ ents
+LAST-MODIFIED:20261228T001929Z
+LOCATION:Buttonwillow Raceway Park Classic
+STATUS:CONFIRMED
+URL:https://www.socaldriversclub.com/events
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:SoCal Drivers Club · Buttonwillow Raceway Park
+DTSTART;VALUE=DATE:20270514
+DTEND;VALUE=DATE:20270515
+DTSTAMP:20261228T002256Z
+UID:65e2541d-753a-4bb4-9303-07857d994079@ca-hpde-tracker.local
+DESCRIPTION:May 14th\, 2027 FRIDAY Buttonwillow Classic CW13 - 40 Car Limi
+ t REGISTRATION OPENING LATER\nhttps://www.socaldriversclub.com/events
+LAST-MODIFIED:20261228T001929Z
+LOCATION:Buttonwillow Raceway Park Classic
+STATUS:CONFIRMED
+URL:https://www.socaldriversclub.com/events
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:SoCal Drivers Club · Buttonwillow Raceway Park
+DTSTART;VALUE=DATE:20270910
+DTEND;VALUE=DATE:20270911
+DTSTAMP:20261228T002256Z
+UID:54189073-82b5-4966-8ddd-da4b6d802728@ca-hpde-tracker.local
+DESCRIPTION:Sept 10th\, 2027 FRIDAY Buttonwillow Classic CW13 - 40 Car Lim
+ it REGISTRATION OPENING LATER\nhttps://www.socaldriversclub.com/events
+LAST-MODIFIED:20261228T001929Z
+LOCATION:Buttonwillow Raceway Park Classic
+STATUS:CONFIRMED
+URL:https://www.socaldriversclub.com/events
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:SoCal Drivers Club · Sonoma Raceway
+DTSTART;VALUE=DATE:20271001
+DTEND;VALUE=DATE:20271002
+DTSTAMP:20261228T002256Z
+UID:f959d790-6d59-497d-b8f4-ee7b6ae24504@ca-hpde-tracker.local
+DESCRIPTION:Oct 1\, 2027 FRIDAY Sonoma Raceway 50 Car Limit REGISTRATION O
+ PENING LATER\nhttps://www.socaldriversclub.com/events
+LAST-MODIFIED:20261228T001929Z
+LOCATION:Sonoma Raceway
+STATUS:CONFIRMED
+URL:https://www.socaldriversclub.com/events
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:SoCal Drivers Club · Thunderhill Raceway Park
+DTSTART;VALUE=DATE:20271015
+DTEND;VALUE=DATE:20271016
+DTSTAMP:20261228T002256Z
+UID:8cbd6032-456f-4b43-b5b8-60ec9809732d@ca-hpde-tracker.local
+DESCRIPTION:Oct 15th\, 2027 FRIDAY Thunderhill EAST 40 Car Limit REGISTRAT
+ ION OPENING LATER\nhttps://www.socaldriversclub.com/events
+LAST-MODIFIED:20261228T001929Z
+LOCATION:Thunderhill Raceway Park 3-Mile East
+STATUS:CONFIRMED
+URL:https://www.socaldriversclub.com/events
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:SoCal Drivers Club · Thunderhill Raceway Park
+DTSTART;VALUE=DATE:20271016
+DTEND;VALUE=DATE:20271017
+DTSTAMP:20261228T002256Z
+UID:882679e6-0dae-4909-88d2-0787c2b0a947@ca-hpde-tracker.local
+DESCRIPTION:Oct 16th\, 2027 SATURDAY Thunderhill WEST BEGINNER DAY with Se
+ ssions REGISTRATION OPENING LATER\nhttps://www.socaldriversclub.com/events
+LAST-MODIFIED:20261228T001929Z
+LOCATION:Thunderhill Raceway Park 2-Mile West
+STATUS:CONFIRMED
+URL:https://www.socaldriversclub.com/events
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:SoCal Drivers Club · Buttonwillow Raceway Park
+DTSTART;VALUE=DATE:20271111
+DTEND;VALUE=DATE:20271112
+DTSTAMP:20261228T002256Z
+UID:4d03b82b-3870-4c3d-a3d0-f3f69178617d@ca-hpde-tracker.local
+DESCRIPTION:Nov 11th\, 2027 THURSDAY Buttonwillow Classic PRE-GTA Finals E
+ vent CW13 - 40 Car Limit REGISTRATION OPENING LATER\nhttps://www.socaldriv
+ ersclub.com/events
+LAST-MODIFIED:20261228T001929Z
+LOCATION:Buttonwillow Raceway Park Classic
+STATUS:CONFIRMED
+URL:https://www.socaldriversclub.com/events
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:SoCal Drivers Club · Buttonwillow Raceway Park
+DTSTART;VALUE=DATE:20271204
+DTEND;VALUE=DATE:20271205
+DTSTAMP:20261228T002256Z
+UID:0d40b563-0abb-4e82-abdc-a4822ef61ba8@ca-hpde-tracker.local
+DESCRIPTION:Dec 4th\, 2027 SATURDAY Buttonwillow Circuit 40 Car Limit REGI
+ STRATION OPENING LATER\nhttps://www.socaldriversclub.com/events
+LAST-MODIFIED:20261228T001929Z
+LOCATION:Buttonwillow Raceway Park The Circuit
+STATUS:CONFIRMED
+URL:https://www.socaldriversclub.com/events
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:SoCal Drivers Club · Buttonwillow Raceway Park
+DTSTART;VALUE=DATE:20271205
+DTEND;VALUE=DATE:20271206
+DTSTAMP:20261228T002256Z
+UID:d79103a7-066b-45c0-b20c-6b6fe2a7433e@ca-hpde-tracker.local
+DESCRIPTION:Dec 5th\, 2027 SUNDAY Buttonwillow Circuit BEGINNER DAY with S
+ essions REGISTRATION OPENING LATER\nhttps://www.socaldriversclub.com/event
+ s
+LAST-MODIFIED:20261228T001929Z
+LOCATION:Buttonwillow Raceway Park The Circuit
+STATUS:CONFIRMED
+URL:https://www.socaldriversclub.com/events
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:SoCal Drivers Club · Buttonwillow Raceway Park
+DTSTART;VALUE=DATE:20271217
+DTEND;VALUE=DATE:20271218
+DTSTAMP:20261228T002256Z
+UID:6f9064a7-b45e-4b73-8250-06e614730a0d@ca-hpde-tracker.local
+DESCRIPTION:Dec 17th\, 2027 FRIDAY Buttonwillow Classic CW13 - 40 Car Limi
+ t REGISTRATION OPENING LATER\nhttps://www.socaldriversclub.com/events
+LAST-MODIFIED:20261228T001929Z
+LOCATION:Buttonwillow Raceway Park Classic
+STATUS:CONFIRMED
+URL:https://www.socaldriversclub.com/events
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:SCCA - San Diego Region · Chuckwalla Valley Raceway
+DTSTART;VALUE=DATE:20270123
+DTEND;VALUE=DATE:20270125
+DTSTAMP:20261228T002256Z
+UID:9d210eb2-dab1-4a64-ad6c-034ca4e66123@ca-hpde-tracker.local
+DESCRIPTION:San Diego SCCA Open Track Weekend Jan 23-24\, 2027\nhttps://ww
+ w.motorsportreg.com/events/san-diego-scca-open-track-weekend-jan-23-24-202
+ 7-chuckwalla-valley-raceway-solo-498510
+LAST-MODIFIED:20261228T002034Z
+LOCATION:Chuckwalla Valley Raceway
+STATUS:CONFIRMED
+URL:https://www.motorsportreg.com/events/san-diego-scca-open-track-weekend
+ -jan-23-24-2027-chuckwalla-valley-raceway-solo-498510
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:OnGrid · Buttonwillow Raceway Park
+DTSTART;VALUE=DATE:20270207
+DTEND;VALUE=DATE:20270208
+DTSTAMP:20261228T002256Z
+UID:2ef8fecc-1074-4f5b-a497-64730daf187b@ca-hpde-tracker.local
+DESCRIPTION:Buttonwillow - 13CW — OnGrid\nhttps://www.ongridtrack.com/ev
+ ent-registration/brp020727
+LAST-MODIFIED:20261228T002045Z
+LOCATION:Buttonwillow Raceway Park 13CW
+STATUS:CONFIRMED
+URL:https://www.ongridtrack.com/event-registration/brp020727
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:OnGrid · Thunderhill Raceway Park
+DTSTART;VALUE=DATE:20270220
+DTEND;VALUE=DATE:20270222
+DTSTAMP:20261228T002256Z
+UID:7d3eec4a-0c20-44ea-b60b-40f52f49f7ba@ca-hpde-tracker.local
+DESCRIPTION:WEST//FEST - Thunderhill West (2-Mile Full Course) — OnGrid
+ \nhttps://www.ongridtrack.com/event-registration/wf27
+LAST-MODIFIED:20261228T002051Z
+LOCATION:Thunderhill Raceway Park 2-Mile West
+STATUS:CONFIRMED
+URL:https://www.ongridtrack.com/event-registration/wf27
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:LightSpeed Track Events · Thunderhill Raceway Park
+DTSTART;VALUE=DATE:20270320
+DTEND;VALUE=DATE:20270322
+DTSTAMP:20261228T002256Z
+UID:8040eba0-01d3-4381-bbf2-082825bc713e@ca-hpde-tracker.local
+DESCRIPTION:3/20–3/21 Thunderhill East\nhttps://www.motorsportreg.com/ev
+ ents/lightspeed-thunderhill-3-20-21-raceway-park-track-events-501901
+LAST-MODIFIED:20261228T002059Z
+LOCATION:Thunderhill Raceway Park 3-Mile East
+STATUS:CONFIRMED
+URL:https://www.motorsportreg.com/events/lightspeed-thunderhill-3-20-21-ra
+ ceway-park-track-events-501901
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:LightSpeed Track Events · WeatherTech Raceway Laguna Seca
+DTSTART;VALUE=DATE:20270403
+DTEND;VALUE=DATE:20270405
+DTSTAMP:20261228T002256Z
+UID:161af14c-f2a1-4f1d-815d-13b55ef15556@ca-hpde-tracker.local
+DESCRIPTION:4/3–4/4 Laguna Seca 105 dB\nSound: 105 dB\nhttps://www.motor
+ sportreg.com/events/lightspeed-laguna-seca-105db-4-3-weathertech-raceway-t
+ rack-events-362860
+LAST-MODIFIED:20261228T002059Z
+LOCATION:WeatherTech Raceway Laguna Seca
+STATUS:CONFIRMED
+URL:https://www.motorsportreg.com/events/lightspeed-laguna-seca-105db-4-3-
+ weathertech-raceway-track-events-362860
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:LightSpeed Track Events · Thunderhill Raceway Park
+DTSTART;VALUE=DATE:20270430
+DTEND;VALUE=DATE:20270501
+DTSTAMP:20261228T002256Z
+UID:af2abbd5-072b-4837-b087-65edbff89fbf@ca-hpde-tracker.local
+DESCRIPTION:4/30 Thunderhill 5 Mile\nhttps://www.motorsportreg.com/events/
+ lightspeed-thunderhill-5-mile-4-30-raceway-park-track-events-867675
+LAST-MODIFIED:20261228T002059Z
+LOCATION:Thunderhill Raceway Park 5-Mile
+STATUS:CONFIRMED
+URL:https://www.motorsportreg.com/events/lightspeed-thunderhill-5-mile-4-3
+ 0-raceway-park-track-events-867675
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:LightSpeed Track Events · Sonoma Raceway
+DTSTART;VALUE=DATE:20270521
+DTEND;VALUE=DATE:20270524
+DTSTAMP:20261228T002256Z
+UID:a23dc5c6-6695-4d78-b05c-bbba0eb014cc@ca-hpde-tracker.local
+DESCRIPTION:5/21–5/23 Sonoma Raceway\nhttps://www.motorsportreg.com/even
+ ts/lightspeed-sonoma-raceway-5-21-23-track-events-381134
+LAST-MODIFIED:20261228T002059Z
+LOCATION:Sonoma Raceway
+STATUS:CONFIRMED
+URL:https://www.motorsportreg.com/events/lightspeed-sonoma-raceway-5-21-23
+ -track-events-381134
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:LightSpeed Track Events · Sonoma Raceway
+DTSTART;VALUE=DATE:20270607
+DTEND;VALUE=DATE:20270608
+DTSTAMP:20261228T002256Z
+UID:cdf3e9d5-61c7-402f-9316-18bea0af0710@ca-hpde-tracker.local
+DESCRIPTION:6/7 Sonoma Raceway\nhttps://www.motorsportreg.com/events/light
+ speed-sonoma-raceway-6-7-track-events-162653
+LAST-MODIFIED:20261228T002059Z
+LOCATION:Sonoma Raceway
+STATUS:CONFIRMED
+URL:https://www.motorsportreg.com/events/lightspeed-sonoma-raceway-6-7-tra
+ ck-events-162653
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:LightSpeed Track Events · WeatherTech Raceway Laguna Seca
+DTSTART;VALUE=DATE:20270612
+DTEND;VALUE=DATE:20270614
+DTSTAMP:20261228T002256Z
+UID:292bb89e-b671-4e0f-9a93-4351a118a059@ca-hpde-tracker.local
+DESCRIPTION:6/12–6/13 Laguna Seca 103 dB\nSound: 103 dB\nhttps://www.mot
+ orsportreg.com/events/lightspeed-laguna-seca-103db-6-12-13-weathertech-rac
+ eway-track-events-025411
+LAST-MODIFIED:20261228T002059Z
+LOCATION:WeatherTech Raceway Laguna Seca
+STATUS:CONFIRMED
+URL:https://www.motorsportreg.com/events/lightspeed-laguna-seca-103db-6-12
+ -13-weathertech-raceway-track-events-025411
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:LightSpeed Track Events · Thunderhill Raceway Park
+DTSTART;VALUE=DATE:20270731
+DTEND;VALUE=DATE:20270802
+DTSTAMP:20261228T002256Z
+UID:84803a8d-348a-4df9-bc62-8c5cb512fc3b@ca-hpde-tracker.local
+DESCRIPTION:7/31–8/1 Thunderhill East\nhttps://www.motorsportreg.com/eve
+ nts/lightspeed-thunderhill-7-31-8-1-raceway-park-track-events-600951
+LAST-MODIFIED:20261228T002059Z
+LOCATION:Thunderhill Raceway Park 3-Mile East
+STATUS:CONFIRMED
+URL:https://www.motorsportreg.com/events/lightspeed-thunderhill-7-31-8-1-r
+ aceway-park-track-events-600951
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:LightSpeed Track Events · Sonoma Raceway
+DTSTART;VALUE=DATE:20270823
+DTEND;VALUE=DATE:20270824
+DTSTAMP:20261228T002256Z
+UID:a64ceb96-a7dc-4d26-8b23-7eec2d437499@ca-hpde-tracker.local
+DESCRIPTION:8/23 Sonoma Raceway\nhttps://www.motorsportreg.com/events/ligh
+ tspeed-sonoma-raceway-8-23-track-events-317958
+LAST-MODIFIED:20261228T002059Z
+LOCATION:Sonoma Raceway
+STATUS:CONFIRMED
+URL:https://www.motorsportreg.com/events/lightspeed-sonoma-raceway-8-23-tr
+ ack-events-317958
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:LightSpeed Track Events · Sonoma Raceway
+DTSTART;VALUE=DATE:20270925
+DTEND;VALUE=DATE:20270927
+DTSTAMP:20261228T002256Z
+UID:7fe8409c-cb1b-49c8-a1d1-075b30f49377@ca-hpde-tracker.local
+DESCRIPTION:9/25–9/26 Sonoma Raceway\nhttps://www.motorsportreg.com/even
+ ts/lightspeed-sonoma-raceway-9-25-26-track-events-484336
+LAST-MODIFIED:20261228T002059Z
+LOCATION:Sonoma Raceway
+STATUS:CONFIRMED
+URL:https://www.motorsportreg.com/events/lightspeed-sonoma-raceway-9-25-26
+ -track-events-484336
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:LightSpeed Track Events · Thunderhill Raceway Park
+DTSTART;VALUE=DATE:20271120
+DTEND;VALUE=DATE:20271122
+DTSTAMP:20261228T002256Z
+UID:1d58faa0-e078-43b8-89ac-6cb42b750cdc@ca-hpde-tracker.local
+DESCRIPTION:11/20–11/21 Thunderhill East\nhttps://www.motorsportreg.com/
+ events/lightspeed-thunderhill-11-20-21-raceway-park-track-events-847861
+LAST-MODIFIED:20261228T002059Z
+LOCATION:Thunderhill Raceway Park 3-Mile East
+STATUS:CONFIRMED
+URL:https://www.motorsportreg.com/events/lightspeed-thunderhill-11-20-21-r
+ aceway-park-track-events-847861
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Audi Club NA - Golden Gate Chapter · Thunderhill Raceway Park
+DTSTART;VALUE=DATE:20270116
+DTEND;VALUE=DATE:20270118
+DTSTAMP:20261228T002256Z
+UID:9a9587aa-fb4a-4de6-ae85-f40d8668b836@ca-hpde-tracker.local
+DESCRIPTION:Audi Club Golden Gate: Winter Driving Event 2027\nhttps://audi
+ clubna.org/event/audi-club-golden-gate-winter-driving-event-2027/
+LAST-MODIFIED:20261228T002157Z
+LOCATION:Thunderhill Raceway Park
+STATUS:CONFIRMED
+URL:https://audiclubna.org/event/audi-club-golden-gate-winter-driving-even
+ t-2027/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Audi Club NA - Golden Gate Chapter · Thunderhill Raceway Park
+DTSTART;VALUE=DATE:20270115
+DTEND;VALUE=DATE:20270116
+DTSTAMP:20261228T002256Z
+UID:24688858-41a5-41bc-b4e2-1dd44022ca33@ca-hpde-tracker.local
+DESCRIPTION:Audi Club Golden Gate: Advanced Driver Day\, Thunderhill Racew
+ ay\,  5-mile Friday\nhttps://audiclubna.org/event/audi-club-golden-gate-ad
+ vanced-driver-day-thunderhill-raceway-5-mile-friday/
+LAST-MODIFIED:20261228T002213Z
+LOCATION:Thunderhill Raceway Park 5-Mile
+STATUS:CONFIRMED
+URL:https://audiclubna.org/event/audi-club-golden-gate-advanced-driver-day
+ -thunderhill-raceway-5-mile-friday/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:NASA SoCal · Chuckwalla Valley Raceway
+DTSTART;VALUE=DATE:20270227
+DTEND;VALUE=DATE:20270301
+DTSTAMP:20261228T002256Z
+UID:68a24031-08c4-4816-8556-0b3b3cf9dde3@ca-hpde-tracker.local
+DESCRIPTION:NASA @ Chuckwalla Valley Raceway\nNASA SoCal’s February 27
+ –28\, 2027 event at Chuckwalla Valley Raceway runs HPDE\, Time Trial\, a
+ nd sprint racing. Driver registration prices are not stated in the supplie
+ d event page.\nThe schedule will not be released until adequate entries ca
+ n determine run groups.\nStarting January 1\, 2027\, SA2020 or SA2025 helm
+ ets are required\; SA2015 helmets will no longer be accepted.\nA $20-per-p
+ erson CVR gate entry fee is stated\; the page specifies that this is not a
+  NASA SoCal fee.\nA digital waiver is required for all participants\; fail
+ ure to complete it may delay access to the run group.\nAll registered driv
+ ers must have a current NASA membership\; the page lists it at $79 for the
+  year.\nAll TT participants require a transponder. Transponders are requir
+ ed for racing\; HPDE 3–4 transponders are optional\, and HPDE-INTRO/1–
+ 2 sessions are not timed.\nAll HPDE classes 1–4 are listed for Saturday 
+ and Sunday.\nLast-known record\; check current details with the organizer.
+ \nhttps://members.drivenasa.com/events/5501\nHPDE classes 1–4 coaching: 
+ HPDE classroom/download sessions are mentioned\; spectators and guests may
+  not attend them.\nTime Trial (TT) availability: ALL participants in the T
+ T run group are REQUIRED to have a transponder.
+LAST-MODIFIED:20261228T002238Z
+LOCATION:Chuckwalla Valley Raceway
+STATUS:CONFIRMED
+URL:https://members.drivenasa.com/events/5501
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:NASA SoCal · Willow Springs International Raceway
+DTSTART;VALUE=DATE:20270320
+DTEND;VALUE=DATE:20270322
+DTSTAMP:20261228T002256Z
+UID:26404e5c-6536-43a4-84ba-373457b1041b@ca-hpde-tracker.local
+DESCRIPTION:NASA @ Willow Springs International Raceway\nNASA SoCal Spring
+  Fling at Willow Springs International Raceway\, Big Willow configuration
+ \, clockwise\, March 20–21\, 2027. Event types listed are HPDE\, Time Tr
+ ial\, Sprint Racing\, and Race School.\nNo driver registration prices are 
+ stated in the supplied event text. It says race and TT rates increase by $
+ 75 ten days before the event and track registration is $100 higher than th
+ e online price.\nComp School describes practice race starts and instructio
+ n in race craft\, flags\, resumptions\, and safety-car procedures.\nSA2020
+  or SA2025 helmets are required starting January 1\, 2027\; SA2015 helmets
+  will no longer be accepted.\nGate opens at 6:30 a.m. Friday\, Saturday\, 
+ and Sunday\; the facility closes at 10 p.m. Friday and Saturday\, and part
+ icipants must vacate by 7 p.m. Sunday.\nAll registered drivers need a curr
+ ent NASA membership.\nAll participants must complete the digital waiver\; 
+ the event page warns that incomplete waivers can delay access to the track
+ .\nLast-known record\; check current details with the organizer.\nHPDE 1: 
+ If no valid DL and/or under 18\, must obtain pre-approval by NASA SoCal.\n
+ https://members.drivenasa.com/events/5502
+LAST-MODIFIED:20261228T002240Z
+LOCATION:Willow Springs International Raceway
+STATUS:CONFIRMED
+URL:https://members.drivenasa.com/events/5502
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:NASA SoCal · Buttonwillow Raceway Park
+DTSTART;VALUE=DATE:20270417
+DTEND;VALUE=DATE:20270419
+DTSTAMP:20261228T002256Z
+UID:3928fe99-6f0e-46d0-b891-8139d84978f9@ca-hpde-tracker.local
+DESCRIPTION:NASA @ Buttonwillow Raceway Park(Classic)\nNASA SoCal’s Spri
+ ng Speed Shift! takes place April 17–18\, 2027 at Buttonwillow Raceway P
+ ark (Classic)\, clockwise: configuration #1 on Saturday and #13 with A-Sec
+ tion on Sunday. Event types are HPDE\, Time Trial\, and Sprint Racing.\nSA
+ 2020 or SA2025 helmets are required starting January 1\, 2027\; SA2015 hel
+ mets will not be accepted.\nA current NASA membership is required for all 
+ registered drivers.\nHPDE transponders are optional for HPDE 3–4 and una
+ vailable for HPDE 1–2\; TT and race groups require them.\nGate hours are
+  24 hours\; participants must vacate the premises by Sunday at 7:00pm.\nOn
+ -site tire and dyno services will be available. Tech opens Friday 2pm–5p
+ m and Saturday/Sunday at 7am.\nThe schedule will be released once adequate
+  entries determine run groups. An event confirmation email is expected two
+  days before the event.\nThe event page says online registration is discou
+ nted up to 10 days before the event\; Race and TT prices increase by $75 t
+ en days before\, and track registration costs $100 more than the online pr
+ ice. It does not state the base driver-entry prices.\nLast-known record\; 
+ check current details with the organizer.\nhttps://members.drivenasa.com/e
+ vents/5504
+LAST-MODIFIED:20261228T002242Z
+LOCATION:Buttonwillow Raceway Park Classic
+STATUS:CONFIRMED
+URL:https://members.drivenasa.com/events/5504
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:NASA SoCal · Willow Springs International Raceway
+DTSTART;VALUE=DATE:20270522
+DTEND;VALUE=DATE:20270524
+DTSTAMP:20261228T002256Z
+UID:63864259-1ce8-4cfe-929e-32792ffa8d9c@ca-hpde-tracker.local
+DESCRIPTION:NASA @ Willow Springs International Raceway\nhttps://members.d
+ rivenasa.com/events/5503
+LAST-MODIFIED:20261228T002244Z
+LOCATION:Willow Springs International Raceway
+STATUS:CONFIRMED
+URL:https://members.drivenasa.com/events/5503
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:NASA SoCal · Buttonwillow Raceway Park
+DTSTART;VALUE=DATE:20270612
+DTEND;VALUE=DATE:20270614
+DTSTAMP:20261228T002256Z
+UID:1482774d-3420-4df1-ad43-c3818c01a4b3@ca-hpde-tracker.local
+DESCRIPTION:NASA @ Buttonwillow Raceway Park(Classic)\nhttps://members.dri
+ venasa.com/events/5505
+LAST-MODIFIED:20261228T002246Z
+LOCATION:Buttonwillow Raceway Park Classic
+STATUS:CONFIRMED
+URL:https://members.drivenasa.com/events/5505
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:NASA SoCal · Sonoma Raceway
+DTSTART;VALUE=DATE:20270714
+DTEND;VALUE=DATE:20270719
+DTSTAMP:20261228T002256Z
+UID:72316070-8fe5-4c4a-b38e-15982a4eb966@ca-hpde-tracker.local
+DESCRIPTION:NASA @ Sonoma Raceway\nhttps://members.drivenasa.com/events/55
+ 27
+LAST-MODIFIED:20261228T002248Z
+LOCATION:Sonoma Raceway
+STATUS:CONFIRMED
+URL:https://members.drivenasa.com/events/5527
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:NASA SoCal · Buttonwillow Raceway Park
+DTSTART;VALUE=DATE:20271016
+DTEND;VALUE=DATE:20271018
+DTSTAMP:20261228T002256Z
+UID:38a86c0e-c711-4982-b05f-2f8913fa9620@ca-hpde-tracker.local
+DESCRIPTION:NASA @ Buttonwillow Raceway Park(Circuit)\nhttps://members.dri
+ venasa.com/events/5506
+LAST-MODIFIED:20261228T002250Z
+LOCATION:Buttonwillow Raceway Park The Circuit
+STATUS:CONFIRMED
+URL:https://members.drivenasa.com/events/5506
+END:VEVENT
+END:VCALENDAR

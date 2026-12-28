@@ -12,6 +12,8 @@ dist/
 schedule.html
 hpde_california.ics
 review.json
-public/
+/public/*
+!/public/index.html
+!/public/hpde_california.ics
 refresh.lock
 .hpde-output-*/
