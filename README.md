@@ -78,9 +78,35 @@ This collects into a new sibling cache directory, checks for useful events from 
 
 `.env`, SQLite databases, diagnostics, API usage, model warnings, rejected proposals, and raw local extraction state are not web-served. Keep `.env`, `review.json`, and the project directory outside any nginx document root.
 
-Publication is staged; nginx reads complete static files. Visitors do not trigger scraping or API calls. The hosted page remains available independently of the Python process. Refresh is currently manual: no autonomous recurring paid extraction is installed.
+Publication is staged; the host serves complete static files. Visitors do not trigger scraping or API calls. The hosted page remains available independently of the Python process.
 
-## nginx and Tailscale Funnel
+## Scheduled refresh and hosting
+
+The public site is **https://hpde.day/**, served by GitHub Pages. A GitHub Actions workflow, [`.github/workflows/refresh.yml`](.github/workflows/refresh.yml), rebuilds it every Monday and Thursday at 13:17 UTC and on demand:
+
+```bash
+gh workflow run refresh.yml                  # same as a scheduled run
+gh workflow run refresh.yml -f dry_run=true  # build and report only; saves and deploys nothing
+gh workflow run refresh.yml -f enrich=false  # no paid extraction calls this run
+gh workflow run refresh.yml -f refetch=true  # refetch pages saved less than 12 hours ago
+```
+
+Each run restores the pipeline state, runs [`scripts/refresh.sh`](scripts/refresh.sh) (collection with `main.py`, then the publisher on retained records), saves the state, and deploys `public/`. The run page shows a per-source health table.
+
+- **Failure leaves the site alone.** Deployment is a separate job that runs only after collection, publication and the state save all succeed. A failed or cancelled run deploys nothing, so the previous page stays up. GitHub emails the account that last edited the schedule when a scheduled run fails.
+- **State lives in a private repository** named by the `STATE_REPOSITORY` repository variable, written with a deploy key held in the `STATE_DEPLOY_KEY` secret. It holds the SQLite databases and fetched page bodies that calendar IDs and cached extraction depend on. An Actions cache is evicted after seven unused days and artifacts expire; a repository is not, and a missing state stops the run instead of silently starting over. Each save replaces the branch with one new commit and keeps the five newest as `snapshots/*` branches, so growth is bounded and a bad run can be rolled back by pointing `main` at an earlier snapshot. The latest collection report is saved there as `report/review.json`.
+- **The hosted state is the canonical one.** A local run against `~/.cache/ca-hpde-tracker` does not see events first discovered by the workflow and would mint different calendar IDs for them. To work on the hosted state, clone the state repository and set `CA_HPDE_CACHE_DIR` to its `cache/` directory.
+- **Paid extraction** uses the `OPENAI_API_KEY` repository secret, once per run during collection. Ceilings come from the repository variables `LLM_MAX_CALLS`, `LLM_BUDGET_USD` and `ENRICHMENT_MAX_EVENTS` (60 calls, 2 USD and 60 events when unset). The workflow fails without saving or deploying if the key ever appears in generated files.
+- **Response headers.** GitHub Pages cannot send the headers `deploy/nginx.conf` sets, so the page carries the same Content-Security-Policy and referrer policy in `<meta>` tags. `frame-ancestors` and `X-Frame-Options` have no `<meta>` form and are not enforced on Pages.
+- **Staying enabled.** GitHub disables schedules in public repositories after 60 days without repository activity; each scheduled run re-enables the workflow to reset that timer.
+
+The custom domain is set in the repository's Pages settings, not by a `CNAME` file. DNS for `hpde.day` at the registrar: four `A` records for `@` (`185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`), four `AAAA` records for `@` (`2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153`, `2606:50c0:8003::153`), and a `CNAME` for `www` pointing at the account's `github.io` host.
+
+The checked-in `public/` files are a snapshot from the last manual commit; the workflow does not commit builds back, so the hosted copy is the current one.
+
+## nginx and Tailscale Funnel (local alternative)
+
+This serves the `public/` directory of a local checkout from this machine. It shows whatever was last published locally, not the scheduled build.
 
 ```bash
 docker compose -f deploy/compose.yaml up -d
