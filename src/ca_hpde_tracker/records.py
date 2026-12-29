@@ -270,7 +270,15 @@ async def extract_record(event: Event, documents, *, extractor, force: bool = Fa
     )
     cached = None if force else extractor.cache.get_extraction(key)
     if cached:
-        return json.loads(cached)
+        record = json.loads(cached)
+        # The key is the readable text, so a hit means these copies say the same
+        # thing as the ones first read. Pages with per-request tokens differ in
+        # bytes on every fetch; the record follows the copies in hand, or it
+        # would look out of date for good.
+        if documents and record.get("event_context"):
+            record["documents"] = {d.url: d.digest for d in documents}
+            record["checked_at"] = min(d.fetched_at for d in documents).isoformat()
+        return record
     if not documents:
         return {"unavailable": True}
     content = [{"type": "input_text", "text": "TARGET EVENT " + json.dumps(context)}]
