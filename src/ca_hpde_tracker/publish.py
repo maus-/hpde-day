@@ -50,7 +50,12 @@ async def publish(settings, *, online=False):
         with tempfile.TemporaryDirectory(prefix=".publish-", dir=out) as staging_dir:
             staging = Path(staging_dir)
             write_dashboard(
-                snapshot, FilterSpec(), staging / "index.html", today=today, public=True
+                snapshot,
+                FilterSpec(),
+                staging / "index.html",
+                today=today,
+                public=True,
+                analytics_site=settings.goatcounter_site,
             )
             write_calendar(
                 upcoming,

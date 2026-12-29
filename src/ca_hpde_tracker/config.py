@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, field_validator
 
 from .models import Model
 
@@ -37,6 +37,16 @@ class Settings(Model):
     decisions_model: str = "gpt-6-luna"
     decisions_input_price: float = Field(default=0.1, ge=0)
     decisions_min_confidence: float = Field(default=0.85, ge=0, le=1)
+    # GoatCounter site code (the "code" in code.goatcounter.com). Unset, the
+    # published page counts nothing and contacts no other host.
+    goatcounter_site: str | None = Field(
+        default=None, pattern=r"^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$"
+    )
+
+    @field_validator("goatcounter_site", mode="before")
+    @classmethod
+    def blank_site_is_unset(cls, value):
+        return value or None
 
     @classmethod
     def from_env(cls) -> "Settings":

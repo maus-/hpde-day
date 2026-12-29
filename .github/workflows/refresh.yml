@@ -88,6 +88,7 @@ jobs:
           LLM_MAX_CALLS: ${{ vars.LLM_MAX_CALLS || '60' }}
           LLM_BUDGET_USD: ${{ vars.LLM_BUDGET_USD || '2' }}
           ENRICHMENT_MAX_EVENTS: ${{ vars.ENRICHMENT_MAX_EVENTS || '60' }}
+          GOATCOUNTER_SITE: ${{ vars.GOATCOUNTER_SITE }}
         run: scripts/refresh.sh
 
       - name: Check what was built

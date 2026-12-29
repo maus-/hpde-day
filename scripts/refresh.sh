@@ -10,6 +10,7 @@
 #   ENRICH                 "true" to allow paid extraction calls (default: true)
 #   REFETCH                "true" to refetch pages whose saved copy is still fresh
 #   LLM_MAX_CALLS, LLM_BUDGET_USD, ENRICHMENT_MAX_EVENTS   per-run ceilings
+#   GOATCOUNTER_SITE       visit counter site code; unset, the page counts nothing
 set -euo pipefail
 
 : "${STATE_DIR:?set STATE_DIR to the pipeline state directory}"
@@ -23,6 +24,7 @@ if [ -n "${LLM_BUDGET_USD:-}" ]; then export CA_HPDE_LLM_BUDGET_USD="$LLM_BUDGET
 if [ -n "${ENRICHMENT_MAX_EVENTS:-}" ]; then
   export CA_HPDE_ENRICHMENT_MAX_EVENTS="$ENRICHMENT_MAX_EVENTS"
 fi
+if [ -n "${GOATCOUNTER_SITE:-}" ]; then export CA_HPDE_GOATCOUNTER_SITE="$GOATCOUNTER_SITE"; fi
 if [ "${ENRICH:-true}" != "true" ] || [ -z "${OPENAI_API_KEY:-}" ]; then
   unset OPENAI_API_KEY
   echo "Paid extraction is off for this run; cached records only."

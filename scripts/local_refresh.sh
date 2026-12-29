@@ -15,7 +15,7 @@
 #   PAGE_BRANCH        branch the page is pushed to (default: published)
 #   WORK_DIR           scratch space (default: ~/.local/share/schedule-refresh)
 #   OPENAI_API_KEY, ENRICH, REFETCH, LLM_MAX_CALLS, LLM_BUDGET_USD,
-#   ENRICHMENT_MAX_EVENTS   as in scripts/refresh.sh
+#   ENRICHMENT_MAX_EVENTS, GOATCOUNTER_SITE   as in scripts/refresh.sh
 #   PUBLISH            "false" to build and report only; nothing is saved or pushed
 #
 # A failure at any step stops the run before the page is pushed, so the page

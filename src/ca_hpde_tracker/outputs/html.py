@@ -21,6 +21,7 @@ def write_dashboard(
     *,
     today: date,
     public: bool = False,
+    analytics_site: str | None = None,
 ) -> None:
     events = []
     upcoming = select_events(snapshot.events, FilterSpec(), today=today)
@@ -126,7 +127,12 @@ def write_dashboard(
     )
     script = files("ca_hpde_tracker").joinpath("templates/filters.js").read_text()
     schedule_script = files("ca_hpde_tracker").joinpath("templates/schedule.js").read_text()
+    analytics_script = files("ca_hpde_tracker").joinpath("templates/analytics.js").read_text()
     html = environment.get_template("schedule.html.j2").render(
-        data=payload, filters_script=script, schedule_script=schedule_script
+        data=payload,
+        filters_script=script,
+        schedule_script=schedule_script,
+        analytics_origin=f"https://{analytics_site}.goatcounter.com" if analytics_site else None,
+        analytics_script=analytics_script,
     )
     atomic_write(path, html.encode())

@@ -39,7 +39,7 @@ function ruleCell(e,f){const cell=el('div');const groups=hasRuleFilters(f)?match
 
 // Registration status reads as a marshal flag: green open, yellow caution, red full.
 function statusFlag(e){return e.view.status_display==='—'?null:el('span',e.view.status_display,'badge pennant '+e.view.status_display.toLowerCase().replace(/\s+/g,'-'));}
-function registerLink(e){const url=e.registration_url||e.official_source_url||e.details_url;if(!url)return null;const a=link(url,e.registration_url?'Register':'Organizer site');a.className='register';a.title='Opens the organizer’s site in a new tab';return a;}
+function registerLink(e){const url=e.registration_url||e.official_source_url||e.details_url;if(!url)return null;const a=link(url,e.registration_url?'Register':'Organizer site');a.className='register';a.dataset.organizer=e.organizer;a.title='Opens the organizer’s site in a new tab';return a;}
 function registration(e){const cell=el('div');const status=statusFlag(e);if(status)cell.append(status);if(e.stale||e.unconfirmed)cell.append(el('span',e.unconfirmed?'Unconfirmed listing':'Stale listing','sub pennant flag'));if(e.conflicts.length)cell.append(el('span','Source conflict','sub pennant flag'));const a=registerLink(e);if(a)cell.append(a);return cell;}
 const noon=day=>new Date(day+'T12:00:00Z');
 const shortMonth=d=>d.toLocaleDateString('en-US',{month:'short',timeZone:'UTC'});
