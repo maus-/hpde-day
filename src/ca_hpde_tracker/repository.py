@@ -5,7 +5,7 @@ from collections.abc import Sequence
 from contextlib import contextmanager
 from pathlib import Path
 
-from .models import Event, ReviewItem, RulesReport, SourceHealth, utcnow
+from .models import EMPTY_STATE, Event, ReviewItem, RulesReport, SourceHealth, utcnow
 from .reconcile import reconcile
 from .rules import event_fingerprint
 from .storage import Database
@@ -64,7 +64,8 @@ class Repository:
                     )
             health = SourceHealth(
                 source_id=result.source_id,
-                state="verified"
+                # Read in full with nothing coming up: a quiet calendar, not a failure.
+                state=("verified" if normalized else EMPTY_STATE)
                 if complete and not result.stale and result.enrichment_complete
                 else "partial"
                 if normalized

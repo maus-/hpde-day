@@ -10,7 +10,7 @@ from .speed_district import SpeedDistrict
 from .speed_ventures import SpeedVentures
 from .speedsf import SpeedSF
 from .track_night import TrackNight
-from .official import OFFICIAL_CONFIGS, OrganizerSource
+from .official import OFFICIAL_CONFIGS, organizer_source
 
 SOURCE_TYPES: list[type[Source]] = [
     MotorsportReg,
@@ -47,7 +47,7 @@ def first_party_clubs() -> str:
 
 def build_sources(settings: Settings) -> list[Source]:
     available = [source() for source in SOURCE_TYPES] + [
-        OrganizerSource(config) for config in OFFICIAL_CONFIGS
+        organizer_source(config) for config in OFFICIAL_CONFIGS
     ]
     known = {source.source_id for source in available}
     unknown = set(settings.sources) - known

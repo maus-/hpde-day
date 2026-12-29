@@ -4,10 +4,11 @@ import json
 import re
 import hashlib
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from urllib.parse import urljoin, urlsplit
 
 from bs4 import BeautifulSoup
+from dateutil.parser import parse
 from pydantic import Field
 
 from ..models import Model, CandidateEvent, Evidence
@@ -17,7 +18,7 @@ from ..urls import validate_public_url
 from ..extraction.documents import prepare_document
 from ..extraction.schemas import ExtractionContext, ExtractionResult
 from ..reconcile import registration_key
-from .base import Source, SourceResult, make_candidate
+from .base import MONTH, Source, SourceResult, make_candidate
 
 
 @dataclass(frozen=True)
@@ -60,6 +61,80 @@ source_quote tying event/date/track together. Only use actual supplied event/reg
 do not invent URLs. Generic homepages are not direct registration links. Keep member/invitation
 restrictions in the title if material. Return no facts from related-event ads or social media feeds.
 """
+
+
+# How an organizer words an empty calendar.
+EMPTY_NOTICE = re.compile(
+    r"no upcoming (?:events|track days)|no events (?:are )?(?:currently )?scheduled"
+    r"|no events at (?:the|this) (?:moment|time)",
+    re.I,
+)
+ANNOTATION = re.compile(r"\[(?:link|image):[^\]]*\]")
+WRITTEN_DATE = re.compile(
+    rf"\b(?P<month>{MONTH})\.?\s+(?P<day>\d{{1,2}})(?:st|nd|rd|th)?\b"
+    r"(?:\s*,?\s*(?P<year>20\d{2})\b)?"
+    r"|\b(?P<m>\d{1,2})/(?P<d>\d{1,2})/(?P<y>(?:20)?\d{2})\b",
+    re.I,
+)
+UNREAD = "Upcoming dates on the page were not extracted; calendar coverage not confirmed"
+UNDATED = "No dates in the page text; calendar coverage not confirmed"
+
+
+def calendar_outlook(text: str, today: date) -> str:
+    """What the dates written on a page say about its calendar, read without a model.
+
+    "upcoming": a date on or after today, or a later year, is written on the page.
+    "past": the page is dated and nothing on it is still to come.
+    "undated": no dates at all (a calendar drawn as an image or loaded by a widget
+    reads this way), so the page says nothing either way.
+
+    A date without a year takes the last year written before it, the way a
+    "2026 schedule" heading covers the list under it. With no year before it, it
+    counts as upcoming when its next occurrence is within six months.
+    """
+    text = ANNOTATION.sub(" ", text)
+    years = [(m.start(), int(m[1])) for m in re.finditer(r"\b(20\d{2})\b", text)]
+    if any(year > today.year for _, year in years):
+        return "upcoming"
+    dated = False
+    for match in WRITTEN_DATE.finditer(text):
+        try:
+            if match["m"]:
+                when = date(2000 + int(match["y"]) % 100, int(match["m"]), int(match["d"]))
+            else:
+                heading = [year for at, year in years if at < match.start()]
+                stated = match["year"] or (heading[-1] if heading else None)
+                month = parse(match["month"] + " 1 2000").month
+                when = date(int(stated or today.year), month, int(match["day"]))
+                if not stated and when < today:
+                    when = when.replace(year=today.year + 1)
+                    if when - today > timedelta(days=183):
+                        dated = True
+                        continue
+        except ValueError:
+            continue
+        dated = True
+        if when >= today:
+            return "upcoming"
+    if dated or (years and max(year for _, year in years) < today.year):
+        return "past"
+    return "undated"
+
+
+def settle_empty(
+    result: ExtractionResult, text: str, today: date, truncated: bool
+) -> ExtractionResult:
+    """Say what a listing with no events means: an empty calendar, or an unread one."""
+    if result.candidates:
+        return result
+    outlook = calendar_outlook(text, today)
+    result.warnings = [w for w in result.warnings if "not confirmed" not in w]
+    if EMPTY_NOTICE.search(text) or outlook == "past":
+        result.complete = not truncated
+    else:
+        result.complete = False
+        result.warnings.append(UNREAD if outlook == "upcoming" else UNDATED)
+    return result
 
 
 def same_outing(a: CandidateEvent, b: CandidateEvent) -> bool:
@@ -182,7 +257,16 @@ class OrganizerSource(Source):
         )
         cached = context.extractor.cache.get_extraction(key)
         if cached:
-            return ExtractionResult.model_validate_json(cached)
+            saved = settle_empty(
+                ExtractionResult.model_validate_json(cached),
+                prepared.text,
+                context.today,
+                prepared.truncated,
+            )
+            # A saved answer of "nothing" for a schedule that shows upcoming dates was
+            # a bad read, not an empty calendar. Ask again instead of repeating it.
+            if saved.candidates or UNREAD not in saved.warnings or doc.url != self.start_url:
+                return saved
         failure = context.extractor.reserve(
             len(prepared.text.encode()) + 16000, 8000, rule_enrichment=True
         )
@@ -263,15 +347,13 @@ class OrganizerSource(Source):
                 observed_at=doc.fetched_at,
             )
             result.candidates.append(candidate)
-        if not result.candidates and not re.search(
-            r"no upcoming (?:events|track days)|no events (?:are )?scheduled", prepared.text, re.I
-        ):
-            result.complete = False
-            result.warnings.append(
-                "No upcoming car events extracted; calendar coverage not confirmed"
-            )
+        settle_empty(result, prepared.text, context.today, prepared.truncated)
         context.extractor.cache.put_extraction(key, result.model_dump_json())
         return result
+
+    async def listing(self, doc, context) -> ExtractionResult | None:
+        """The organizer's schedule read without a model, where its site allows it."""
+        return None
 
     async def collect(self, context):
         result = SourceResult(source_id=self.source_id, complete=True)
@@ -293,7 +375,9 @@ class OrganizerSource(Source):
             assert listed is not None
             listed.warnings.append(f"Organizer calendar unavailable: {type(exc).__name__}")
             return listed
-        parsed = self.parse_document(doc) if structured else await self.discover(doc, context)
+        parsed = await self.listing(doc, context)
+        if parsed is None:
+            parsed = self.parse_document(doc) if structured else await self.discover(doc, context)
         result.candidates = parsed.candidates
         result.warnings = parsed.warnings
         result.complete = parsed.complete
@@ -335,6 +419,9 @@ class OrganizerSource(Source):
             if host not in self.allowed_hosts:
                 continue
             links.append(url)
+        if parsed.complete and not parsed.candidates:
+            # The calendar itself says nothing is coming; its links are past events.
+            links = []
         for url in links[: context.settings.max_details]:
             try:
                 detail = await context.fetcher.fetch(
@@ -410,11 +497,14 @@ class OrganizerSource(Source):
                 if (registration_key(extra.registration_url), extra.start_date) in known:
                     continue
                 # The organizer's own page for the same days and course stays the entry;
-                # the listing only adds a fee the page did not state.
+                # the listing only adds a registration link or fee the page did not have.
                 same = next((c for c in result.candidates if same_outing(c, extra)), None)
                 if same is None:
                     result.candidates.append(extra)
-                elif same.price_usd is None and extra.price_usd is not None:
+                    continue
+                if same.registration_url is None and extra.registration_url:
+                    same.registration_url = extra.registration_url
+                if same.price_usd is None and extra.price_usd is not None:
                     same.price_usd, same.price_notes = extra.price_usd, extra.price_notes
                     same.evidence.extend(e for e in extra.evidence if e.field == "price_usd")
             result.reviews.extend(listed.reviews)
@@ -426,6 +516,87 @@ class OrganizerSource(Source):
             result.warnings.extend(listed.warnings)
         result.recognized_empty = result.complete and not result.candidates
         return result
+
+
+class PorscheOwnersClub(OrganizerSource):
+    """The club posts each season as one table, on a page per year linked from its menu.
+
+    The Performance Driving Series column marks the weekends with driver education.
+    """
+
+    async def listing(self, doc, context) -> ExtractionResult | None:
+        pages: list[str] = []
+        for anchor in BeautifulSoup(doc.content, "html.parser").select("a[href]"):
+            url = urljoin(doc.final_url or doc.url, str(anchor["href"]))
+            season = re.search(r"/(20\d{2})-schedule/?$", urlsplit(url).path)
+            if (
+                season
+                and int(season[1]) >= context.today.year
+                and (urlsplit(url).hostname or "") in self.allowed_hosts
+                and url not in pages
+            ):
+                pages.append(url)
+        if not pages:
+            return None
+        result = ExtractionResult(complete=True)
+        for url in pages:
+            try:
+                page = await context.fetcher.fetch(
+                    url, refresh=context.refresh, offline=context.offline
+                )
+            except Exception as exc:
+                result.complete = False
+                result.warnings.append(f"Season schedule unavailable: {type(exc).__name__}")
+                continue
+            events = self.parse_season(page, context.today, result.warnings)
+            if events is None:
+                result.complete = False
+                result.warnings.append("Season schedule table not recognised")
+                continue
+            result.candidates.extend(events)
+        return result
+
+    def parse_season(
+        self, page: FetchDocument, today: date, notes: list[str]
+    ) -> list[CandidateEvent] | None:
+        for table in BeautifulSoup(page.content, "html.parser").find_all("table"):
+            rows = [
+                [cell.get_text(" ", strip=True) for cell in row.find_all(["th", "td"])]
+                for row in table.find_all("tr")
+            ]
+            head = [name.lower() for name in rows[0]] if rows else []
+            if not {"track", "start date", "end date", "pds"} <= set(head):
+                continue
+            track_at, start_at, end_at, pds_at = (
+                head.index(name) for name in ("track", "start date", "end date", "pds")
+            )
+            events = []
+            for cells in rows[1:]:
+                if len(cells) != len(head) or not cells[pds_at]:
+                    continue
+                track = cells[track_at]
+                if not match_venue(track):
+                    notes.append(f"Track not in the venue list: {track}")
+                    continue
+                try:
+                    candidate = make_candidate(
+                        page,
+                        self.source_id,
+                        self.organizer,
+                        "Performance Driving Series — "
+                        + re.sub(r"\s*\([^)]*\)", "", track).strip(),
+                        track,
+                        f"{cells[start_at]} {cells[end_at]}",
+                        track,
+                    )
+                except (ValueError, TypeError):
+                    continue
+                if (candidate.end_date or candidate.start_date) < today.isoformat():
+                    continue
+                candidate.official_source_url = self.start_url
+                events.append(candidate)
+            return events
+        return None
 
 
 OFFICIAL_CONFIGS = [
@@ -448,8 +619,8 @@ OFFICIAL_CONFIGS = [
     OrganizerConfig(
         "drivetracktime",
         "DriveTrackTime",
-        "https://www.drivetracktime.com/",
-        detail_pattern=r"/oct\d|/nov\d|/dec\d|/jan\d|/events?/",
+        "https://www.drivetracktime.com/events",
+        detail_pattern=r"/(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\d{1,2}$|/events?/",
     ),
     OrganizerConfig(
         "open_track_racing",
@@ -498,8 +669,16 @@ OFFICIAL_CONFIGS = [
 ]
 
 
+# Organizers whose schedule has a reader of its own.
+SOURCE_CLASSES: dict[str, type[OrganizerSource]] = {"poc": PorscheOwnersClub}
+
+
+def organizer_source(config: OrganizerConfig) -> OrganizerSource:
+    return SOURCE_CLASSES.get(config.source_id, OrganizerSource)(config)
+
+
 def official_hosts():
     hosts = set()
     for config in OFFICIAL_CONFIGS:
-        hosts.update(OrganizerSource(config).allowed_hosts)
+        hosts.update(organizer_source(config).allowed_hosts)
     return hosts

@@ -16,7 +16,7 @@ def main(report: Path, public: Path) -> int:
         for path in public.glob("*.ics")
     )
     sources = sorted(data["sources"], key=lambda s: s["source_id"])
-    working = sum(s["state"] in {"verified", "partial"} for s in sources)
+    working = sum(s["state"] in {"verified", "partial", "no events posted"} for s in sources)
     print("## Refresh summary\n")
     print(f"- Published events: **{published}**")
     print(f"- Sources returning events or a confirmed listing: **{working} of {len(sources)}**")

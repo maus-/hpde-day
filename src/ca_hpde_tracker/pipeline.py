@@ -9,7 +9,7 @@ from .jobs.runner import enrichment_status
 from .facts.resolve import invalidate_document_facts
 from .records import recover_cached_fees, enrich_records, mark_record_freshness
 from .fetch import Fetcher
-from .models import Event, ReviewItem, ScheduleSnapshot, utcnow
+from .models import EMPTY_STATE, Event, ReviewItem, ScheduleSnapshot, utcnow
 from .normalize import normalize
 from .repository import Repository
 from .sources.base import SourceContext, SourceResult
@@ -99,7 +99,9 @@ async def collect_schedule(
                     break
         if (now - event.observed_at).total_seconds() >= settings.cache_ttl:
             event.stale = True
-    usable = any(e.end_date >= today for e in events) or any(h.state == "verified" for h in health)
+    usable = any(e.end_date >= today for e in events) or any(
+        h.state in {"verified", EMPTY_STATE} for h in health
+    )
     return ScheduleSnapshot(
         events=events,
         health=health,

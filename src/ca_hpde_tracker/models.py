@@ -176,6 +176,10 @@ class ReviewItem(Model):
     candidate: dict[str, Any] = Field(default_factory=dict)
 
 
+# Health state of a source that was read in full and lists nothing upcoming.
+EMPTY_STATE = "no events posted"
+
+
 class SourceHealth(Model):
     source_id: str
     state: str = "unknown"
